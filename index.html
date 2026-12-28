@@ -4,52 +4,345 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unreleased Archive</title>
+<title>UNRELEASED ARCHIVE</title>
+
 <style>
+:root {
+  --bg: #09080d;
+  --panel: #15121d;
+  --purple: #a970ff;
+  --muted: #958c9f;
+  --border: #292331;
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  padding: 25px;
-  background: #09080d;
+  background: var(--bg);
   color: white;
   font-family: Arial, sans-serif;
 }
-h1 { color: #a970ff; }
-input {
-  width: 100%;
-  padding: 15px;
-  box-sizing: border-box;
-  background: #15111c;
-  color: white;
-  border: 1px solid #a970ff;
-  border-radius: 8px;
+
+header {
+  padding: 22px 6%;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
+
+.logo {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--purple); }
+
+.tag {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 38px 22px 80px;
+}
+
+.eyebrow {
+  color: var(--purple);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(38px, 8vw, 68px);
+  margin: 12px 0;
+  letter-spacing: -2px;
+}
+
+.subtitle {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.search {
+  width: 100%;
+  margin: 28px 0;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+}
+
+.search:focus {
+  outline: 1px solid var(--purple);
+}
+
+.section-title {
+  margin: 40px 0 18px;
+  font-size: 21px;
+}
+
+.artist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 15px;
+}
+
+.artist-card {
+  min-height: 175px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 80% 10%, #58328a 0, transparent 48%),
+    linear-gradient(145deg, #21172e, #100e15);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.artist-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--purple);
+}
+
+.artist-card h3 {
+  font-size: 23px;
+  margin: 0 0 6px;
+}
+
+.artist-card p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.back {
+  background: transparent;
+  color: var(--purple);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 15px;
+  cursor: pointer;
+  margin-bottom: 25px;
+}
+
+.project-row {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 5px 2px 20px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--purple) var(--panel);
+}
+
+.project-card {
+  flex: 0 0 190px;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: .2s;
+}
+
+.project-card:hover {
+  transform: translateY(-5px);
+}
+
+.project-cover {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #39234f, #100e15);
+  border: 1px solid var(--border);
+}
+
+.project-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #39234f, #100e15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c4a0ff;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.project-card h3 {
+  font-size: 15px;
+  margin: 12px 0 5px;
+}
+
+.project-card p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.project-heading {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin: 20px 0 30px;
+}
+
+.project-heading img {
+  width: 115px;
+  height: 115px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.project-heading h2 {
+  font-size: 25px;
+  margin: 0 0 8px;
+}
+
 .song {
-  padding: 15px;
-  margin-top: 15px;
-  background: #15111c;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  margin: 10px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
+
 .song img {
-  width: 80px;
-  height: 80px;
+  width: 55px;
+  height: 55px;
+  border-radius: 7px;
   object-fit: cover;
-  border-radius: 8px;
 }
-audio { width: 100%; margin-top: 10px; }
+
+.song-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.song-info h3 {
+  font-size: 14px;
+  margin: 0 0 5px;
+}
+
+.song-info p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+audio {
+  width: 100%;
+  max-width: 260px;
+  margin-top: 9px;
+}
+
+.hidden { display: none !important; }
+
+.message {
+  color: var(--muted);
+  padding: 20px 0;
+}
+
+footer {
+  text-align: center;
+  color: #62596d;
+  padding: 30px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media(max-width: 600px) {
+  header { padding: 18px; }
+  .tag { display: none; }
+  main { padding: 30px 17px 60px; }
+  .project-card { flex-basis: 155px; }
+  .song { flex-wrap: wrap; }
+  .song-info { flex: 1; }
+  .song audio { max-width: 100%; }
+}
 </style>
 </head>
+
 <body>
 
-<h1>UNRELEASED ARCHIVE</h1>
-<p>Your unreleased music collection.</p>
+<header>
+  <div class="logo">UNRELEASED<span> ARCHIVE</span></div>
+  <div class="tag">THE UNDERGROUND MUSIC DATABASE</div>
+</header>
 
-<input id="search" placeholder="Search songs...">
+<main>
 
-<h2>All Songs</h2>
-<p id="message">Connecting to database...</p>
-<div id="songs"></div>
+  <section id="home">
+    <p class="eyebrow">THE UNHEARD COLLECTION</p>
+    <h1>Discover the unheard.</h1>
+    <p class="subtitle">
+      Explore unreleased music, projects and artist archives.
+    </p>
+
+    <input
+      id="search"
+      class="search"
+      type="search"
+      placeholder="Search artists, projects and songs..."
+    >
+
+    <h2 class="section-title">Explore Artists</h2>
+    <div id="artists" class="artist-grid"></div>
+
+    <h2 class="section-title">Search Results</h2>
+    <div id="results"></div>
+  </section>
+
+  <section id="artistPage" class="hidden">
+    <button class="back" onclick="goHome()">← All Artists</button>
+    <p class="eyebrow">ARTIST ARCHIVE</p>
+    <h1 id="artistName"></h1>
+    <p class="subtitle">Explore projects and unreleased collections.</p>
+
+    <h2 class="section-title">Project Collections</h2>
+    <p class="subtitle">Swipe to explore projects →</p>
+    <div id="projects" class="project-row"></div>
+  </section>
+
+  <section id="projectPage" class="hidden">
+    <button class="back" onclick="goArtist()">← Back to Projects</button>
+
+    <div class="project-heading">
+      <div id="projectArtwork"></div>
+      <div>
+        <p class="eyebrow">PROJECT ARCHIVE</p>
+        <h2 id="projectName"></h2>
+        <p id="trackCount" class="subtitle"></p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Tracklist</h2>
+    <div id="tracklist"></div>
+  </section>
+
+  <p id="message" class="message">Connecting to archive...</p>
+
+</main>
+
+<footer>UNRELEASED ARCHIVE · MUSIC HISTORY</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const db = window.supabase.createClient(
   "https://kcyctitmgmaycxbncrik.supabase.co",
@@ -57,34 +350,158 @@ const db = window.supabase.createClient(
 );
 
 let allSongs = [];
+let allArtists = [];
+let currentArtist = null;
+let currentProject = null;
 
-async function loadSongs() {
+async function loadArchive() {
   const message = document.getElementById("message");
 
   try {
-    const { data, error } = await db
+    const songResult = await db
       .from("songs")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (error) throw error;
+    if (songResult.error) throw songResult.error;
 
-    allSongs = data || [];
-    displaySongs(allSongs);
+    allSongs = songResult.data || [];
+
+    const artistResult = await db
+      .from("artists")
+      .select("*")
+      .order("id");
+
+    if (artistResult.error) throw artistResult.error;
+
+    allArtists = artistResult.data || [];
+
+    displayArtists();
+    message.textContent = allSongs.length + " songs in the archive";
 
   } catch (error) {
     message.textContent = "Database error: " + error.message;
   }
 }
 
-function displaySongs(songs) {
-  const container = document.getElementById("songs");
+function displayArtists() {
+  const container = document.getElementById("artists");
   container.replaceChildren();
 
-  document.getElementById("message").textContent =
-    songs.length + " songs found";
+  allArtists.forEach(artist => {
+    const card = document.createElement("div");
+    card.className = "artist-card";
+
+    const name = document.createElement("h3");
+    name.textContent = artist.name || "Unknown Artist";
+
+    const description = document.createElement("p");
+    const count = allSongs.filter(
+      song => String(song.artist_id) === String(artist.id)
+    ).length;
+
+    description.textContent = count + " archived songs";
+
+    card.append(name, description);
+    card.onclick = () => openArtist(artist);
+
+    container.appendChild(card);
+  });
+}
+
+function openArtist(artist) {
+  currentArtist = artist;
+
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("projectPage").classList.add("hidden");
+  document.getElementById("artistPage").classList.remove("hidden");
+
+  document.getElementById("artistName").textContent = artist.name;
+
+  const songs = allSongs.filter(
+    song => String(song.artist_id) === String(artist.id)
+  );
+
+  const groups = {};
 
   songs.forEach(song => {
+    const name = song.era || "Unsorted";
+    if (!groups[name]) groups[name] = [];
+    groups[name].push(song);
+  });
+
+  const container = document.getElementById("projects");
+  container.replaceChildren();
+
+  Object.entries(groups).forEach(([name, tracks]) => {
+    const card = document.createElement("div");
+    card.className = "project-card";
+
+    const cover = tracks.find(song => song.cover_url)?.cover_url;
+
+    if (cover) {
+      const img = document.createElement("img");
+      img.className = "project-cover";
+      img.src = cover;
+      img.alt = name;
+      card.appendChild(img);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "project-placeholder";
+      placeholder.textContent = "UA";
+      card.appendChild(placeholder);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const count = document.createElement("p");
+    count.textContent = tracks.length + " songs";
+
+    card.append(title, count);
+    card.onclick = () => openProject(name, tracks);
+
+    container.appendChild(card);
+  });
+
+  if (!Object.keys(groups).length) {
+    container.textContent = "No projects have been added yet.";
+  }
+
+  document.getElementById("message").textContent = "";
+}
+
+function openProject(name, tracks) {
+  currentProject = name;
+
+  document.getElementById("artistPage").classList.add("hidden");
+  document.getElementById("projectPage").classList.remove("hidden");
+
+  document.getElementById("projectName").textContent = name;
+  document.getElementById("trackCount").textContent =
+    tracks.length + " songs · " + currentArtist.name;
+
+  const cover = tracks.find(song => song.cover_url)?.cover_url;
+  const artwork = document.getElementById("projectArtwork");
+  artwork.replaceChildren();
+
+  if (cover) {
+    const img = document.createElement("img");
+    img.src = cover;
+    img.alt = name;
+    artwork.appendChild(img);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "project-placeholder";
+    placeholder.style.width = "115px";
+    placeholder.textContent = "UA";
+    artwork.appendChild(placeholder);
+  }
+
+  const container = document.getElementById("tracklist");
+  container.replaceChildren();
+
+  tracks.forEach((song, index) => {
     const card = document.createElement("div");
     card.className = "song";
 
@@ -95,29 +512,98 @@ function displaySongs(songs) {
       card.appendChild(img);
     }
 
+    const info = document.createElement("div");
+    info.className = "song-info";
+
     const title = document.createElement("h3");
-    title.textContent = song.title || "Untitled";
-    card.appendChild(title);
+    title.textContent = (index + 1) + ". " + (song.title || "Untitled");
+
+    const artist = document.createElement("p");
+    artist.textContent = currentArtist.name;
+
+    info.append(title, artist);
 
     if (song.audio_url) {
       const audio = document.createElement("audio");
       audio.controls = true;
+      audio.preload = "none";
       audio.src = song.audio_url;
-      card.appendChild(audio);
+      info.appendChild(audio);
     }
 
+    card.appendChild(info);
     container.appendChild(card);
   });
 }
 
-document.getElementById("search").addEventListener("input", e => {
-  const query = e.target.value.toLowerCase();
-  displaySongs(allSongs.filter(song =>
-    (song.title || "").toLowerCase().includes(query)
-  ));
+function goHome() {
+  document.getElementById("artistPage").classList.add("hidden");
+  document.getElementById("projectPage").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+
+function goArtist() {
+  document.getElementById("projectPage").classList.add("hidden");
+  document.getElementById("artistPage").classList.remove("hidden");
+}
+
+document.getElementById("search").addEventListener("input", event => {
+  const query = event.target.value.toLowerCase().trim();
+  const results = document.getElementById("results");
+  results.replaceChildren();
+
+  if (!query) return;
+
+  const matches = allSongs.filter(song => {
+    const artist = allArtists.find(
+      item => String(item.id) === String(song.artist_id)
+    );
+
+    return (
+      (song.title || "").toLowerCase().includes(query) ||
+      (song.era || "").toLowerCase().includes(query) ||
+      (artist?.name || "").toLowerCase().includes(query)
+    );
+  });
+
+  matches.forEach(song => {
+    const card = document.createElement("div");
+    card.className = "song";
+
+    const info = document.createElement("div");
+    info.className = "song-info";
+
+    const title = document.createElement("h3");
+    title.textContent = song.title || "Untitled";
+
+    const artist = allArtists.find(
+      item => String(item.id) === String(song.artist_id)
+    );
+
+    const subtitle = document.createElement("p");
+    subtitle.textContent =
+      (artist?.name || "Unknown Artist") + " · " + (song.era || "Unsorted");
+
+    info.append(title, subtitle);
+
+    if (song.audio_url) {
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = song.audio_url;
+      info.appendChild(audio);
+    }
+
+    card.appendChild(info);
+    results.appendChild(card);
+  });
+
+  if (!matches.length) {
+    results.textContent = "No matching songs found.";
+  }
 });
 
-loadSongs();
+loadArchive();
 </script>
 
 </body>
