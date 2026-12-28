@@ -20,7 +20,10 @@
   --divider: rgba(255, 255, 255, 0.09);
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
 body {
   margin: 0;
@@ -31,8 +34,19 @@ body {
   min-height: 100vh;
 }
 
-button, input { font: inherit; }
-button { cursor: pointer; }
+button, input {
+  font: inherit;
+  outline: none;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 1.5px solid rgba(255, 255, 255, 0.35);
+  outline-offset: 2px;
+}
 
 header {
   position: sticky;
@@ -66,7 +80,6 @@ header {
   background: rgba(118, 118, 128, 0.22);
   color: var(--text);
   font-size: 14px;
-  outline: none;
   transition: background 0.2s;
 }
 .search::placeholder { color: var(--muted); }
@@ -75,7 +88,7 @@ header {
 main {
   max-width: 1120px;
   margin: auto;
-  padding: 28px 5% 130px;
+  padding: 28px 5% 135px;
 }
 
 .view {
@@ -226,8 +239,8 @@ main {
 }
 .action-pill {
   border: 0;
-  border-radius: 10px;
-  padding: 11px 24px;
+  border-radius: 12px;
+  padding: 11px 22px;
   font-size: 14px;
   font-weight: 600;
   display: inline-flex;
@@ -241,9 +254,9 @@ main {
   color: #ffffff;
 }
 .action-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--accent);
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .action-secondary.active {
   background: var(--accent-soft);
@@ -251,9 +264,7 @@ main {
   color: #ffffff;
 }
 
-.track-list {
-  border-top: 1px solid var(--divider);
-}
+.track-list { border-top: 1px solid var(--divider); }
 
 .track {
   display: flex;
@@ -312,6 +323,7 @@ main {
   margin-top: 24px;
 }
 
+/* Sleek Apple Music Floating Player */
 .player-bar {
   position: fixed;
   left: 12px;
@@ -320,16 +332,16 @@ main {
   z-index: 30;
   max-width: 1080px;
   margin: auto;
-  background: rgba(28, 28, 30, 0.86);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 10px 16px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  background: rgba(24, 24, 27, 0.84);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 18px;
+  padding: 11px 18px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.72);
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   transform: translateY(140%);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -345,9 +357,9 @@ main {
 .player-meta img {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: 9px;
   object-fit: cover;
-  background: #2c2c2e;
+  background: #27272a;
   flex-shrink: 0;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
@@ -376,30 +388,59 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   width: min(440px, 48%);
 }
 .player-btns {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
 }
-.ctrl-btn {
-  background: none;
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   border: 0;
-  color: var(--text);
-  font-size: 17px;
-  padding: 2px 4px;
-  transition: opacity 0.15s, transform 0.12s;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(245, 245, 247, 0.88);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
-.ctrl-btn:hover { opacity: 0.75; }
-.ctrl-btn:active { transform: scale(0.9); }
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+.icon-btn:active { transform: scale(0.92); }
+
+.icon-btn.primary {
+  width: 42px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.icon-btn.primary:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.icon-btn.primary svg {
+  width: 19px;
+  height: 19px;
+}
 
 .progress-row {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   font-size: 10.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -410,21 +451,20 @@ main {
   -webkit-appearance: none;
   height: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  outline: none;
+  background: rgba(255, 255, 255, 0.2);
   cursor: pointer;
 }
 .progress-bar::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--text);
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 
-/* Subtle vignette flash only (never blocks the screen) */
 .cut-overlay {
   position: fixed;
   inset: 0;
@@ -434,13 +474,11 @@ main {
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-.cut-overlay.active {
-  opacity: 1;
-}
+.cut-overlay.active { opacity: 1; }
 
 @media (max-width: 640px) {
   header { padding: 12px 4%; }
-  main { padding: 20px 4% 150px; }
+  main { padding: 20px 4% 155px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
   .album-hero {
     flex-direction: column;
@@ -504,7 +542,12 @@ main {
         <div class="album-artist" id="projectArtist" onclick="backToArtist()"></div>
         <p class="album-info" id="projectCount"></p>
         <div class="album-actions">
-          <button class="action-pill action-primary" onclick="playFirst()">▶ Play</button>
+          <button class="action-pill action-primary" onclick="playFirst()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+            </svg>
+            Play
+          </button>
           <button class="action-pill action-secondary" id="transitionBtn" onclick="toggleTransition()">⇄ Transition: Off</button>
         </div>
       </div>
@@ -523,9 +566,21 @@ main {
   </div>
   <div class="player-controls">
     <div class="player-btns">
-      <button class="ctrl-btn" onclick="prevSong()" aria-label="Previous">⏮</button>
-      <button class="ctrl-btn" id="mainPlayBtn" onclick="togglePlay()" aria-label="Play or Pause">▶</button>
-      <button class="ctrl-btn" onclick="nextSong()" aria-label="Next">⏭</button>
+      <button class="icon-btn" onclick="prevSong()" aria-label="Previous">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z"/>
+        </svg>
+      </button>
+      <button class="icon-btn primary" id="mainPlayBtn" onclick="togglePlay()" aria-label="Play or Pause">
+        <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="nextSong()" aria-label="Next">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/>
+        </svg>
+      </button>
     </div>
     <div class="progress-row">
       <span id="curTime">0:00</span>
@@ -540,6 +595,9 @@ main {
 <script>
 const $ = id => document.getElementById(id);
 const audio = $("audioPlayer");
+
+const PLAY_PATH = "M8 5.5v13l11-6.5-11-6.5z";
+const PAUSE_PATH = "M6.5 5.5h3.5v13H6.5v-13zm7.5 0h3.5v13H14v-13z";
 
 window.addEventListener("error", e => {
   if ($("homeStatus")) {
@@ -859,7 +917,7 @@ function prevSong() {
 }
 
 function updatePlayUI() {
-  $("mainPlayBtn").textContent = audio.paused ? "▶" : "⏸";
+  $("playIcon").innerHTML = `<path d="${audio.paused ? PLAY_PATH : PAUSE_PATH}"/>`;
   if ($("projectPage").classList.contains("active")) {
     renderTrackList($("projectImage").src);
   }
@@ -906,9 +964,7 @@ $("progressBar").addEventListener("input", e => {
   audio.currentTime = (e.target.value / 100) * audio.duration;
 });
 
-function goHome() {
-  showView("home");
-}
+function goHome() { showView("home"); }
 
 function backToArtist() {
   if (currentArtist) openArtist(currentArtist);
