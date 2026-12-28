@@ -846,7 +846,7 @@ document.getElementById("search").addEventListener("input", event => {
     card.className = "result";
 
     const title = document.createElement("strong");
-    title.textContent = song.title || "Untitled";
+    title.textContent = song.title?.trim() || "Untitled";
 
     const subtitle = document.createElement("small");
     subtitle.textContent =
