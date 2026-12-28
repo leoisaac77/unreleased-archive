@@ -548,7 +548,12 @@ main {
             </svg>
             Play
           </button>
-          <button class="action-pill action-secondary" id="transitionBtn" onclick="toggleTransition()">⇄ Transition: Off</button>
+          <button class="action-pill action-secondary" id="transitionBtn" onclick="toggleTransition()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>
+            </svg>
+            <span id="transitionLabel">Transition: Off</span>
+          </button>
         </div>
       </div>
     </div>
@@ -803,7 +808,7 @@ function renderTrackList(cover) {
 
     const num = document.createElement("div");
     num.className = "track-num";
-    num.textContent = isPlaying && !audio.paused ? "♪" : index + 1;
+    num.textContent = isPlaying && !audio.paused ? "||" : index + 1;
 
     const info = document.createElement("div");
     info.className = "track-info";
@@ -841,7 +846,7 @@ function toggleTransition() {
   transitionEnabled = !transitionEnabled;
   const btn = $("transitionBtn");
   btn.classList.toggle("active", transitionEnabled);
-  btn.textContent = transitionEnabled ? "⇄ Transition: On" : "⇄ Transition: Off";
+  $("transitionLabel").textContent = transitionEnabled ? "Transition: On" : "Transition: Off";
   if (!transitionEnabled) {
     clearTransitionTimers();
     audio.volume = 1;
