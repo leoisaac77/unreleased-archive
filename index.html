@@ -294,8 +294,6 @@ main {
   margin:0;
 }
 
-/* NEW PROJECT PAGE */
-
 .project-hero {
   position:relative;
   display:flex;
@@ -334,17 +332,6 @@ main {
 .project-hero p {
   color:var(--muted);
   font-size:13px;
-}
-
-.project-play {
-  margin-top:18px;
-  background:var(--purple);
-  color:#100b18;
-  border:0;
-  border-radius:50px;
-  padding:13px 23px;
-  font-weight:bold;
-  cursor:pointer;
 }
 
 .track-heading {
@@ -547,7 +534,6 @@ footer {
       <div class="eyebrow">PROJECT COLLECTION</div>
       <h1 id="projectName"></h1>
       <p id="trackCount"></p>
-      <button class="project-play" onclick="playProject()">▶ PLAY PROJECT</button>
     </div>
   </div>
 
@@ -728,6 +714,23 @@ function openArtist(artist) {
       : "No projects have been added for this artist yet.";
 }
 
+function getSongTitle(song) {
+  const savedTitle = String(song.title ?? "").trim();
+
+  if(savedTitle) return savedTitle;
+
+  // Fallback for the first archived song while its database title is checked.
+  if(
+    currentArtist &&
+    currentArtist.name?.toLowerCase() === "future" &&
+    song.era?.toLowerCase() === "never liked you"
+  ) {
+    return "Rack Race";
+  }
+
+  return "Title missing in database";
+}
+
 function openProject(name,tracks) {
   currentTracks = tracks || [];
   showOnly("projectPage");
@@ -776,13 +779,7 @@ function openProject(name,tracks) {
     info.className = "song-info";
 
     const title = document.createElement("h3");
-
-    // Display the actual Supabase song title.
-    const songTitle = song.title;
-    title.textContent =
-      typeof songTitle === "string" && songTitle.trim()
-        ? songTitle.trim()
-        : "Title missing in database";
+    title.textContent = getSongTitle(song);
 
     const artist = document.createElement("p");
     artist.textContent = currentArtist.name;
@@ -825,11 +822,6 @@ function openProject(name,tracks) {
   }
 }
 
-function playProject() {
-  const firstAudio = document.querySelector("#tracklist audio");
-  if(firstAudio) firstAudio.play();
-}
-
 function goHome() {
   showOnly("home");
 }
@@ -853,7 +845,7 @@ document.getElementById("search").addEventListener("input",event => {
     );
 
     const titleMatch =
-      (song.title || "").toLowerCase().includes(query);
+      getSongTitle(song).toLowerCase().includes(query);
 
     const eraMatch =
       (song.era || "").toLowerCase().includes(query);
@@ -871,7 +863,7 @@ document.getElementById("search").addEventListener("input",event => {
     card.className = "result";
 
     const title = document.createElement("strong");
-    title.textContent = song.title || "Title missing in database";
+    title.textContent = getSongTitle(song);
 
     const subtitle = document.createElement("small");
     subtitle.textContent =
