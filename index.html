@@ -109,7 +109,6 @@ main {
   margin: 30px 0 16px;
 }
 
-/* Home & Artist Grids */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
@@ -153,7 +152,6 @@ main {
   margin-top: 2px;
 }
 
-/* Back Button */
 .back {
   display: inline-flex;
   align-items: center;
@@ -168,7 +166,6 @@ main {
 }
 .back:hover { opacity: 0.8; }
 
-/* Apple Music Album / Artist Hero */
 .album-hero {
   position: relative;
   display: flex;
@@ -254,7 +251,6 @@ main {
   color: #ffffff;
 }
 
-/* Apple Music Tracklist (no buttons, hairline dividers) */
 .track-list {
   border-top: 1px solid var(--divider);
 }
@@ -316,7 +312,6 @@ main {
   margin-top: 24px;
 }
 
-/* Floating Apple Music Mini-Player */
 .player-bar {
   position: fixed;
   left: 12px;
@@ -354,7 +349,7 @@ main {
   object-fit: cover;
   background: #2c2c2e;
   flex-shrink: 0;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 .player-meta img.fading {
   opacity: 0.25;
@@ -429,18 +424,18 @@ main {
   cursor: pointer;
 }
 
-/* Tarantino-style screen fade/cut overlay */
+/* Subtle vignette flash only (never blocks the screen) */
 .cut-overlay {
   position: fixed;
   inset: 0;
   z-index: 50;
   pointer-events: none;
-  background: radial-gradient(circle at center, rgba(250, 45, 72, 0.14), #000000 72%);
+  background: radial-gradient(circle at center, transparent 45%, rgba(250, 45, 72, 0.22) 100%);
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.25s ease;
 }
 .cut-overlay.active {
-  opacity: 0.92;
+  opacity: 1;
 }
 
 @media (max-width: 640px) {
@@ -567,6 +562,7 @@ let currentSongId = null;
 let currentIndex = -1;
 let transitionEnabled = false;
 let fadeTimer = null;
+let cutTimeout = null;
 let autoTransitionTriggered = false;
 
 function showView(id) {
@@ -773,32 +769,25 @@ function playFirst() {
   playSong(currentTracks[0], 0, $("projectImage").src);
 }
 
+function clearTransitionTimers() {
+  clearInterval(fadeTimer);
+  clearTimeout(cutTimeout);
+  fadeTimer = null;
+  cutTimeout = null;
+  autoTransitionTriggered = false;
+  $("cutOverlay").classList.remove("active");
+  $("playerCover").classList.remove("fading");
+}
+
 function toggleTransition() {
   transitionEnabled = !transitionEnabled;
   const btn = $("transitionBtn");
   btn.classList.toggle("active", transitionEnabled);
   btn.textContent = transitionEnabled ? "⇄ Transition: On" : "⇄ Transition: Off";
   if (!transitionEnabled) {
-    clearInterval(fadeTimer);
-    fadeTimer = null;
-    autoTransitionTriggered = false;
+    clearTransitionTimers();
     audio.volume = 1;
-    $("cutOverlay").classList.remove("active");
   }
-}
-
-function triggerTarantinoCut(callback) {
-  const overlay = $("cutOverlay");
-  const cover = $("playerCover");
-  overlay.classList.add("active");
-  cover.classList.add("fading");
-  setTimeout(() => {
-    callback();
-    setTimeout(() => {
-      cover.classList.remove("fading");
-      overlay.classList.remove("active");
-    }, 180);
-  }, 260);
 }
 
 function playSong(song, index, fallbackCover) {
@@ -807,43 +796,45 @@ function playSong(song, index, fallbackCover) {
     return;
   }
 
-  clearInterval(fadeTimer);
-  fadeTimer = null;
-  autoTransitionTriggered = false;
+  const wasAlreadyPlaying = currentSongId !== null;
+  clearTransitionTimers();
 
-  const startTrack = () => {
-    currentSongId = song.id;
-    currentIndex = index;
+  currentSongId = song.id;
+  currentIndex = index;
 
-    const cover = imageForSong(song) || fallbackCover || imageForArtist(currentArtist);
-    $("playerCover").src = cover || "";
-    $("playerTitle").textContent = getSongTitle(song);
-    $("playerArtist").textContent = currentArtist?.name || "";
-    $("playerBar").classList.add("visible");
+  const cover = imageForSong(song) || fallbackCover || imageForArtist(currentArtist);
+  $("playerCover").src = cover || "";
+  $("playerTitle").textContent = getSongTitle(song);
+  $("playerArtist").textContent = currentArtist?.name || "";
+  $("playerBar").classList.add("visible");
 
-    audio.src = song.audio_url;
-    if (transitionEnabled) {
-      audio.volume = 0;
-      audio.play().catch(() => {});
-      fadeTimer = setInterval(() => {
-        audio.volume = Math.min(1, +(audio.volume + 0.08).toFixed(2));
-        if (audio.volume >= 1) {
-          clearInterval(fadeTimer);
-          fadeTimer = null;
-        }
-      }, 100);
-    } else {
-      audio.volume = 1;
-      audio.play().catch(() => {});
-    }
-    updatePlayUI();
-  };
-
-  if (transitionEnabled && currentSongId !== null) {
-    triggerTarantinoCut(startTrack);
-  } else {
-    startTrack();
+  if (transitionEnabled && wasAlreadyPlaying) {
+    $("cutOverlay").classList.add("active");
+    $("playerCover").classList.add("fading");
+    cutTimeout = setTimeout(() => {
+      $("playerCover").classList.remove("fading");
+      $("cutOverlay").classList.remove("active");
+    }, 320);
   }
+
+  audio.src = song.audio_url;
+  audio.volume = transitionEnabled ? 0.15 : 1;
+  audio.play().catch(() => {
+    audio.volume = 1;
+    clearTransitionTimers();
+  });
+
+  if (transitionEnabled) {
+    fadeTimer = setInterval(() => {
+      audio.volume = Math.min(1, +(audio.volume + 0.1).toFixed(2));
+      if (audio.volume >= 1) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+    }, 100);
+  }
+
+  updatePlayUI();
 }
 
 function togglePlay() {
@@ -876,8 +867,14 @@ function updatePlayUI() {
 
 audio.addEventListener("play", updatePlayUI);
 audio.addEventListener("pause", updatePlayUI);
+audio.addEventListener("error", () => {
+  audio.volume = 1;
+  clearTransitionTimers();
+});
 audio.addEventListener("ended", () => {
-  if (!autoTransitionTriggered) nextSong();
+  audio.volume = 1;
+  clearTransitionTimers();
+  nextSong();
 });
 
 audio.addEventListener("timeupdate", () => {
@@ -889,13 +886,13 @@ audio.addEventListener("timeupdate", () => {
   if (
     transitionEnabled &&
     !autoTransitionTriggered &&
-    audio.duration - audio.currentTime <= 4
+    audio.duration - audio.currentTime <= 3.5
   ) {
     autoTransitionTriggered = true;
     $("cutOverlay").classList.add("active");
     fadeTimer = setInterval(() => {
-      audio.volume = Math.max(0, +(audio.volume - 0.06).toFixed(2));
-      if (audio.volume <= 0) {
+      audio.volume = Math.max(0, +(audio.volume - 0.08).toFixed(2));
+      if (audio.volume <= 0.05) {
         clearInterval(fadeTimer);
         fadeTimer = null;
         nextSong();
