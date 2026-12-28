@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unreleased Archive</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #09080d;
+  color: #f5f2fa;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 22px 7%;
+  border-bottom: 1px solid #292331;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-size: 21px; font-weight: bold; }
+.logo span { color: #a970ff; }
+main { max-width: 1100px; margin: auto; padding: 55px 22px; }
+h1 { font-size: clamp(32px, 6vw, 54px); margin-bottom: 12px; }
+p { color: #aaa2b5; }
+.search {
+  width: 100%;
+  padding: 17px;
+  margin: 25px 0;
+  border: 1px solid #352a43;
+  border-radius: 10px;
+  background: #15111c;
+  color: white;
+  font-size: 16px;
+}
+.section { margin-top: 45px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 16px; }
+.card {
+  padding: 22px;
+  background: #15111c;
+  border: 1px solid #292331;
+  border-radius: 12px;
+}
+.card h3 { margin-top: 0; }
+.card p { margin-bottom: 0; }
+footer { padding: 30px; text-align: center; color: #756d80; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">UNRELEASED<span> ARCHIVE</span></div>
+  <div>Music Database</div>
+</header>
+<main>
+  <p>THE UNDERGROUND MUSIC DATABASE</p>
+  <h1>Discover the unheard.</h1>
+  <p>Explore artists, projects, eras, and unreleased music history.</p>
+  <input class="search" type="search" placeholder="Search artists, songs, projects...">
+  <section class="section">
+    <h2>Explore Artists</h2>
+    <div class="cards">
+      <div class="card"><h3>Future</h3><p>Artist discography</p></div>
+      <div class="card"><h3>Drake</h3><p>Artist discography</p></div>
+      <div class="card"><h3>Playboi Carti</h3><p>Artist discography</p></div>
+      <div class="card"><h3>Lil Durk</h3><p>Artist discography</p></div>
+    </div>
+  </section>
+  <section class="section">
+    <h2>Archive</h2>
+    <div class="cards">
+      <div class="card"><h3>Recently Added</h3><p>New entries in the database</p></div>
+      <div class="card"><h3>Popular Projects</h3><p>Explore notable eras and projects</p></div>
+      <div class="card"><h3>Browse All</h3><p>Explore the complete archive</p></div>
+    </div>
+  </section>
+</main>
+<footer>UNRELEASED ARCHIVE · Music history and metadata</footer>
+</body>
+</html>
