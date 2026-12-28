@@ -166,17 +166,25 @@ audio{width:100%;margin-top:25px}
 </main>
 
 <script>
-const db = window.supabase.createClient(
-  "https://kcyctitmgmaycxbncrik.supabase.co",
-  "sb_publishable_Lr0Qkj893qm2CuOS3W6_Kw_BQ8F9kxC"
-);
+const $ = id => document.getElementById(id);
+
+window.addEventListener("error", e => {
+  if ($("homeStatus")) {
+    $("homeStatus").textContent = "Script error: " + e.message;
+  }
+});
+
+const db = window.supabase
+  ? window.supabase.createClient(
+      "https://kcyctitmgmaycxbncrik.supabase.co",
+      "sb_publishable_Lr0Qkj893qm2CuOS3W6_Kw_BQ8F9kxC"
+    )
+  : null;
 
 let allSongs = [];
 let allArtists = [];
 let currentArtist = null;
 let currentTracks = [];
-
-const $ = id => document.getElementById(id);
 
 function showView(id) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -239,26 +247,35 @@ function makeCard(image, name, subtitle, callback) {
 }
 
 async function loadArchive() {
-  $("homeStatus").textContent = "Loading your archive...";
-
-  const [artistsResult,songsResult] = await Promise.all([
-    db.from("artists").select("*").order("name"),
-    db.from("songs").select("*").order("created_at",{ascending:false})
-  ]);
-
-  if (artistsResult.error || songsResult.error) {
-    $("homeStatus").textContent =
-      "Couldn't load the archive: " +
-      (artistsResult.error?.message || songsResult.error?.message);
+  if (!db) {
+    $("homeStatus").textContent = "Supabase failed to load. Check your connection or ad blocker.";
     return;
   }
 
-  allArtists = artistsResult.data || [];
-  allSongs = songsResult.data || [];
+  $("homeStatus").textContent = "Loading your archive...";
 
-  renderArtists(allArtists);
-  $("homeStatus").textContent =
-    `${allArtists.length} artists · ${allSongs.length} songs`;
+  try {
+    const [artistsResult,songsResult] = await Promise.all([
+      db.from("artists").select("*").order("name"),
+      db.from("songs").select("*").order("created_at",{ascending:false})
+    ]);
+
+    if (artistsResult.error || songsResult.error) {
+      $("homeStatus").textContent =
+        "Couldn't load the archive: " +
+        (artistsResult.error?.message || songsResult.error?.message);
+      return;
+    }
+
+    allArtists = artistsResult.data || [];
+    allSongs = songsResult.data || [];
+
+    renderArtists(allArtists);
+    $("homeStatus").textContent =
+      `${allArtists.length} artists · ${allSongs.length} songs`;
+  } catch (err) {
+    $("homeStatus").textContent = "Load failed: " + (err?.message || err);
+  }
 }
 
 function renderArtists(artists) {
