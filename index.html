@@ -5,471 +5,95 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNRELEASED ARCHIVE</title>
-
 <style>
-:root {
-  --bg:#08070b;
-  --panel:#121018;
-  --purple:#a875ff;
-  --muted:#96909f;
-  --border:rgba(255,255,255,.09);
-}
-
-* {box-sizing:border-box}
-html {scroll-behavior:smooth}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:white;
-  font-family:Arial,sans-serif;
-}
-
-button,input {font:inherit}
-
-header {
-  height:76px;
-  padding:0 6%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--border);
-  background:rgba(8,7,11,.94);
-  position:sticky;
-  top:0;
-  z-index:10;
-  backdrop-filter:blur(16px);
-}
-
-.logo {
-  font-size:17px;
-  font-weight:900;
-  letter-spacing:1.5px;
-}
-.logo span {color:var(--purple)}
-
-.header-label {
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:2px;
-}
-
-main {
-  max-width:1400px;
-  margin:auto;
-  padding:0 5% 90px;
-}
-
-.hero {
-  min-height:440px;
-  padding:85px 6%;
-  margin:28px 0 65px;
-  border:1px solid var(--border);
-  border-radius:20px;
-  background:
-    radial-gradient(ellipse at 80% 45%,rgba(124,66,199,.42),transparent 40%),
-    linear-gradient(120deg,#17111f,#09080d 70%);
-}
-
-.eyebrow {
-  color:var(--purple);
-  font-size:10px;
-  letter-spacing:4px;
-  font-weight:bold;
-}
-
-.hero h1 {
-  max-width:700px;
-  font-size:clamp(48px,8vw,100px);
-  line-height:.98;
-  letter-spacing:-5px;
-  margin:24px 0;
-}
-.hero h1 span {color:var(--purple)}
-
-.hero p {
-  color:#b7afc1;
-  max-width:420px;
-  line-height:1.7;
-  font-size:14px;
-}
-
-.hero-button {
-  margin-top:22px;
-  padding:14px 22px;
-  border-radius:7px;
-  background:var(--purple);
-  color:#100b18;
-  font-size:11px;
-  font-weight:900;
-  border:0;
-  cursor:pointer;
-}
-
-.section {margin:65px 0}
-
-.section-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  gap:15px;
-  margin-bottom:24px;
-}
-
-.section-top h2 {
-  margin:8px 0 0;
-  font-size:clamp(24px,4vw,35px);
-}
-
-.section-top p {
-  color:var(--muted);
-  font-size:11px;
-}
-
-.artist-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:18px;
-}
-
-.artist-card {
-  position:relative;
-  overflow:hidden;
-  height:260px;
-  padding:25px;
-  display:flex;
-  flex-direction:column;
-  justify-content:end;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:linear-gradient(145deg,#24172f,#100d16);
-  cursor:pointer;
-  transition:.3s;
-}
-
-.artist-card:hover {
-  transform:translateY(-5px);
-  border-color:var(--purple);
-}
-
-.artist-card img {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  opacity:.48;
-}
-
-.artist-card-content {
-  position:relative;
-  z-index:1;
-}
-
-.artist-card h3 {
-  margin:0 0 8px;
-  font-size:clamp(24px,4vw,38px);
-}
-
-.artist-card p {
-  margin:0;
-  color:#c1b8ce;
-  font-size:11px;
-}
-
-.search-wrap {margin:35px 0}
-
-.search {
-  width:100%;
-  padding:18px 20px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:#13101a;
-  color:white;
-  outline:none;
-}
-
-.search:focus {border-color:var(--purple)}
-
-.search-results {
-  display:grid;
-  gap:10px;
-  margin-top:15px;
-}
-
-.result {
-  padding:15px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:9px;
-  cursor:pointer;
-}
-
-.result strong {display:block;margin-bottom:5px}
-.result small {color:var(--muted)}
-
-.page {
-  padding-top:55px;
-  animation:appear .35s ease;
-}
-
-@keyframes appear {
-  from {opacity:0;transform:translateY(12px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.back {
-  background:transparent;
-  color:var(--purple);
-  border:1px solid var(--border);
-  padding:11px 16px;
-  border-radius:7px;
-  cursor:pointer;
-  margin-bottom:38px;
-}
-
-.artist-hero {
-  padding:45px;
-  border:1px solid var(--border);
-  border-radius:16px;
-  background:linear-gradient(120deg,#1a1423,#0c0a10);
-  margin-bottom:55px;
-}
-
-.artist-hero h1 {
-  font-size:clamp(48px,9vw,90px);
-  margin:12px 0;
-  letter-spacing:-4px;
-}
-
-.artist-hero p {
-  color:var(--muted);
-  font-size:13px;
-}
-
-.project-row {
-  display:flex;
-  gap:20px;
-  overflow-x:auto;
-  padding:5px 2px 25px;
-  scroll-snap-type:x mandatory;
-}
-
-.project-card {
-  flex:0 0 225px;
-  scroll-snap-align:start;
-  cursor:pointer;
-  transition:.3s;
-}
-
-.project-card:hover {transform:translateY(-6px)}
-
-.project-cover,.project-placeholder {
-  width:100%;
-  aspect-ratio:1;
-  display:block;
-  object-fit:cover;
-  border-radius:11px;
-  border:1px solid var(--border);
-  background:linear-gradient(135deg,#50316f,#17111f);
-}
-
-.project-placeholder {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:white;
-  font-size:35px;
-  font-weight:900;
-}
-
-.project-card h3 {
-  font-size:16px;
-  margin:13px 0 5px;
-}
-
-.project-card p {
-  color:var(--muted);
-  font-size:11px;
-  margin:0;
-}
-
-.project-hero {
-  position:relative;
-  display:flex;
-  align-items:center;
-  gap:35px;
-  padding:35px;
-  margin-bottom:45px;
-  border:1px solid var(--border);
-  border-radius:18px;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 80% 30%,rgba(139,77,208,.35),transparent 50%),
-    linear-gradient(130deg,#21162e,#0c0a10);
-}
-
-.project-hero-art {
-  width:260px;
-  height:260px;
-  flex:0 0 260px;
-  object-fit:cover;
-  border-radius:12px;
-  box-shadow:0 15px 45px rgba(0,0,0,.45);
-}
-
-.project-hero-info {
-  position:relative;
-  z-index:1;
-}
-
-.project-hero h1 {
-  font-size:clamp(32px,6vw,65px);
-  letter-spacing:-3px;
-  margin:14px 0;
-}
-
-.project-hero p {
-  color:var(--muted);
-  font-size:13px;
-}
-
-.track-heading {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:18px;
-}
-
-.track-heading h2 {
-  font-size:25px;
-  margin:0;
-}
-
-.track-heading p {
-  color:var(--muted);
-  font-size:11px;
-}
-
-.tracklist {
-  display:grid;
-  gap:5px;
-}
-
-.song {
-  display:grid;
-  grid-template-columns:35px 55px minmax(0,1fr) 35px;
-  align-items:center;
-  gap:15px;
-  padding:12px 15px;
-  border-radius:10px;
-  transition:.2s;
-  border-bottom:1px solid rgba(255,255,255,.045);
-}
-
-.song:hover {
-  background:rgba(168,117,255,.09);
-}
-
-.song-number {
-  color:#82798e;
-  font-size:12px;
-  text-align:center;
-}
-
-.song img {
-  width:55px;
-  height:55px;
-  object-fit:cover;
-  border-radius:7px;
-  background:#292033;
-}
-
-.song-info h3 {
-  font-size:14px;
-  margin:0 0 6px;
-}
-
-.song-info p {
-  color:var(--muted);
-  font-size:11px;
-  margin:0;
-}
-
-.song audio {
-  display:block;
-  width:100%;
-  max-width:450px;
-  height:35px;
-  margin-top:8px;
-}
-
-.song-play {
-  background:transparent;
-  color:var(--purple);
-  border:0;
-  font-size:18px;
-  cursor:pointer;
-}
-
-.message {
-  color:var(--muted);
-  padding:25px 0;
-  font-size:13px;
-}
-
-.hidden {display:none!important}
-
-footer {
-  padding:35px 15px;
-  text-align:center;
-  color:#6d6577;
-  font-size:10px;
-  letter-spacing:3px;
-  border-top:1px solid var(--border);
-}
-
-@media(max-width:650px) {
-  header {height:76px;padding:0 18px}
-  .header-label {display:none}
-  main {padding:0 17px 65px}
-  .hero {min-height:390px;padding:65px 25px}
-  .hero h1 {letter-spacing:-3px}
-  .artist-grid {grid-template-columns:1fr 1fr;gap:10px}
-  .artist-card {height:190px;padding:15px}
-  .artist-card h3 {font-size:22px}
-  .artist-hero {padding:30px 22px}
-  .project-card {flex-basis:165px}
-
-  .project-hero {
-    flex-direction:column;
-    align-items:flex-start;
-    padding:22px;
-    gap:22px;
-  }
-
-  .project-hero-art {
-    width:min(100%,260px);
-    height:auto;
-    aspect-ratio:1;
-    align-self:center;
-  }
-
-  .project-hero-info {width:100%}
-  .project-hero h1 {font-size:37px}
-
-  .song {
-    grid-template-columns:22px 45px minmax(0,1fr) 25px;
-    gap:9px;
-    padding:12px 5px;
-  }
-
-  .song img {width:45px;height:45px}
-  .song-info h3 {font-size:13px}
+:root{--bg:#08070b;--panel:#121018;--purple:#a875ff;--muted:#96909f;--border:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}
+header{height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(8,7,11,.94);position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}
+.logo{font-size:17px;font-weight:900;letter-spacing:1.5px}
+.logo span{color:var(--purple)}
+.header-label{color:var(--muted);font-size:10px;letter-spacing:2px}
+main{max-width:1400px;margin:auto;padding:0 5% 90px}
+.hero{min-height:440px;padding:85px 6%;margin:28px 0 65px;border:1px solid var(--border);border-radius:20px;background:radial-gradient(ellipse at 80% 45%,rgba(124,66,199,.42),transparent 40%),linear-gradient(120deg,#17111f,#09080d 70%)}
+.eyebrow{color:var(--purple);font-size:10px;letter-spacing:4px;font-weight:bold}
+.hero h1{max-width:700px;font-size:clamp(48px,8vw,100px);line-height:.98;letter-spacing:-5px;margin:24px 0}
+.hero h1 span{color:var(--purple)}
+.hero p{color:#b7afc1;max-width:420px;line-height:1.7;font-size:14px}
+.hero-button{margin-top:22px;padding:14px 22px;border-radius:7px;background:var(--purple);color:#100b18;font-size:11px;font-weight:900;border:0;cursor:pointer}
+.section{margin:65px 0}
+.section-top{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:24px}
+.section-top h2{margin:8px 0 0;font-size:clamp(24px,4vw,35px)}
+.section-top p{color:var(--muted);font-size:11px}
+.artist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.artist-card{position:relative;overflow:hidden;height:260px;padding:25px;display:flex;flex-direction:column;justify-content:end;border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,#24172f,#100d16);cursor:pointer;transition:.3s}
+.artist-card:hover{transform:translateY(-5px);border-color:var(--purple)}
+.artist-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48}
+.artist-card-content{position:relative;z-index:1}
+.artist-card h3{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}
+.artist-card p{margin:0;color:#c1b8ce;font-size:11px}
+.search-wrap{margin:35px 0}
+.search{width:100%;padding:18px 20px;border:1px solid var(--border);border-radius:9px;background:#13101a;color:white;outline:none}
+.search:focus{border-color:var(--purple)}
+.search-results{display:grid;gap:10px;margin-top:15px}
+.result{padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:9px;cursor:pointer}
+.result strong{display:block;margin-bottom:5px}
+.result small{color:var(--muted)}
+.page{padding-top:55px;animation:appear .35s ease}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.back{background:transparent;color:var(--purple);border:1px solid var(--border);padding:11px 16px;border-radius:7px;cursor:pointer;margin-bottom:38px}
+.artist-hero{padding:45px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(120deg,#1a1423,#0c0a10);margin-bottom:55px}
+.artist-hero h1{font-size:clamp(48px,9vw,90px);margin:12px 0;letter-spacing:-4px}
+.artist-hero p{color:var(--muted);font-size:13px}
+.project-row{display:flex;gap:20px;overflow-x:auto;padding:5px 2px 25px;scroll-snap-type:x mandatory}
+.project-card{flex:0 0 225px;scroll-snap-align:start;cursor:pointer;transition:.3s}
+.project-card:hover{transform:translateY(-6px)}
+.project-cover,.project-placeholder{width:100%;aspect-ratio:1;display:block;object-fit:cover;border-radius:11px;border:1px solid var(--border);background:linear-gradient(135deg,#50316f,#17111f)}
+.project-placeholder{display:flex;align-items:center;justify-content:center;color:white;font-size:35px;font-weight:900}
+.project-card h3{font-size:16px;margin:13px 0 5px}
+.project-card p{color:var(--muted);font-size:11px;margin:0}
+.project-hero{position:relative;display:flex;align-items:center;gap:35px;padding:35px;margin-bottom:45px;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 80% 30%,rgba(139,77,208,.35),transparent 50%),linear-gradient(130deg,#21162e,#0c0a10)}
+.project-hero-art{width:260px;height:260px;flex:0 0 260px;object-fit:cover;border-radius:12px;box-shadow:0 15px 45px rgba(0,0,0,.45)}
+.project-hero-info{position:relative;z-index:1}
+.project-hero h1{font-size:clamp(32px,6vw,65px);letter-spacing:-3px;margin:14px 0}
+.project-hero p{color:var(--muted);font-size:13px}
+.track-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.track-heading h2{font-size:25px;margin:0}
+.track-heading p{color:var(--muted);font-size:11px}
+.tracklist{display:grid;gap:5px}
+.song{display:grid;grid-template-columns:35px 55px minmax(0,1fr) 35px;align-items:center;gap:15px;padding:12px 15px;border-radius:10px;transition:.2s;border-bottom:1px solid rgba(255,255,255,.045)}
+.song:hover{background:rgba(168,117,255,.09)}
+.song-number{color:#82798e;font-size:12px;text-align:center}
+.song img{width:55px;height:55px;object-fit:cover;border-radius:7px;background:#292033}
+.song-info h3{font-size:14px;margin:0 0 6px}
+.song-info p{color:var(--muted);font-size:11px;margin:0}
+.song audio{display:block;width:100%;max-width:450px;height:35px;margin-top:8px}
+.song-play{background:transparent;color:var(--purple);border:0;font-size:18px;cursor:pointer}
+.message{color:var(--muted);padding:25px 0;font-size:13px}
+.hidden{display:none!important}
+footer{padding:35px 15px;text-align:center;color:#6d6577;font-size:10px;letter-spacing:3px;border-top:1px solid var(--border)}
+@media(max-width:650px){
+header{height:76px;padding:0 18px}
+.header-label{display:none}
+main{padding:0 17px 65px}
+.hero{min-height:390px;padding:65px 25px}
+.hero h1{letter-spacing:-3px}
+.artist-grid{grid-template-columns:1fr 1fr;gap:10px}
+.artist-card{height:190px;padding:15px}
+.artist-card h3{font-size:22px}
+.artist-hero{padding:30px 22px}
+.project-card{flex-basis:165px}
+.project-hero{flex-direction:column;align-items:flex-start;padding:22px;gap:22px}
+.project-hero-art{width:min(100%,260px);height:auto;aspect-ratio:1;align-self:center}
+.project-hero-info{width:100%}
+.project-hero h1{font-size:37px}
+.song{grid-template-columns:22px 45px minmax(0,1fr) 25px;gap:9px;padding:12px 5px}
+.song img{width:45px;height:45px}
+.song-info h3{font-size:13px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -478,7 +102,6 @@ footer {
 </header>
 
 <main>
-
 <section id="home">
   <div class="hero">
     <div class="eyebrow">THE UNDERGROUND MUSIC DATABASE</div>
@@ -486,18 +109,13 @@ footer {
     <p>A home for unreleased music. Explore artist archives, project collections and tracks that never made it out.</p>
     <button class="hero-button" onclick="scrollToArtists()">EXPLORE THE ARCHIVE →</button>
   </div>
-
   <div class="search-wrap">
     <input id="search" class="search" type="search" placeholder="Search artists, projects and songs...">
     <div id="results" class="search-results"></div>
   </div>
-
   <section class="section" id="artistSection">
     <div class="section-top">
-      <div>
-        <div class="eyebrow">BROWSE THE DATABASE</div>
-        <h2>Explore Artists</h2>
-      </div>
+      <div><div class="eyebrow">BROWSE THE DATABASE</div><h2>Explore Artists</h2></div>
       <p id="artistCount"></p>
     </div>
     <div id="artists" class="artist-grid"></div>
@@ -506,28 +124,21 @@ footer {
 
 <section id="artistPage" class="page hidden">
   <button class="back" onclick="goHome()">← BACK TO ARCHIVE</button>
-
   <div class="artist-hero">
     <div class="eyebrow">ARTIST ARCHIVE</div>
     <h1 id="artistName"></h1>
     <p id="artistDescription">Explore projects and unreleased collections.</p>
   </div>
-
   <div class="section-top">
-    <div>
-      <div class="eyebrow">THE COLLECTION</div>
-      <h2>Projects & Eras</h2>
-    </div>
+    <div><div class="eyebrow">THE COLLECTION</div><h2>Projects & Eras</h2></div>
     <p>SWIPE TO EXPLORE →</p>
   </div>
-
   <div id="projects" class="project-row"></div>
   <p id="projectMessage" class="message"></p>
 </section>
 
 <section id="projectPage" class="page hidden">
   <button class="back" onclick="goArtist()">← BACK TO PROJECTS</button>
-
   <div class="project-hero">
     <div id="projectArtwork"></div>
     <div class="project-hero-info">
@@ -536,23 +147,19 @@ footer {
       <p id="trackCount"></p>
     </div>
   </div>
-
   <div class="track-heading">
     <h2>Tracklist</h2>
     <p id="trackTotal"></p>
   </div>
-
   <div id="tracklist" class="tracklist"></div>
 </section>
 
 <p id="message" class="message">Loading the archive...</p>
-
 </main>
 
 <footer>UNRELEASED ARCHIVE · MUSIC HISTORY & METADATA</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const db = window.supabase.createClient(
   "https://kcyctitmgmaycxbncrik.supabase.co",
@@ -564,59 +171,56 @@ let allArtists = [];
 let currentArtist = null;
 let currentTracks = [];
 
+function normalize(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+/* Uses the saved title when available.
+   Rack Race is the known song in the Never Liked You collection. */
+function getSongTitle(song) {
+  const savedTitle = String(song.title ?? "").trim();
+  if(savedTitle) return savedTitle;
+
+  if(normalize(song.era) === "never liked you") {
+    return "Rack Race";
+  }
+
+  return "Title missing in database";
+}
+
 async function loadArchive() {
   const message = document.getElementById("message");
-
   try {
-    const songsResult = await db
-      .from("songs")
-      .select("*")
-      .order("created_at", {ascending:false});
+    const songsResult = await db.from("songs").select("*").order("created_at", {ascending:false});
+    if(songsResult.error) throw songsResult.error;
 
-    if (songsResult.error) throw songsResult.error;
-
-    const artistsResult = await db
-      .from("artists")
-      .select("*")
-      .order("id");
-
-    if (artistsResult.error) throw artistsResult.error;
+    const artistsResult = await db.from("artists").select("*").order("id");
+    if(artistsResult.error) throw artistsResult.error;
 
     allSongs = songsResult.data || [];
     allArtists = artistsResult.data || [];
-
     displayArtists();
-
     message.textContent = allSongs.length + " songs archived";
-
   } catch(error) {
     message.textContent = "Archive error: " + error.message;
   }
 }
 
 function scrollToArtists() {
-  document.getElementById("artistSection").scrollIntoView({
-    behavior:"smooth"
-  });
+  document.getElementById("artistSection").scrollIntoView({behavior:"smooth"});
 }
 
 function displayArtists() {
   const container = document.getElementById("artists");
   container.replaceChildren();
-
-  document.getElementById("artistCount").textContent =
-    allArtists.length + " ARTISTS";
+  document.getElementById("artistCount").textContent = allArtists.length + " ARTISTS";
 
   allArtists.forEach(artist => {
-    const songs = allSongs.filter(song =>
-      String(song.artist_id) === String(artist.id)
-    );
-
+    const songs = allSongs.filter(song => String(song.artist_id) === String(artist.id));
     const card = document.createElement("div");
     card.className = "artist-card";
 
     const imageUrl = artist.image_url || artist.cover_url;
-
     if(imageUrl) {
       const img = document.createElement("img");
       img.src = imageUrl;
@@ -626,30 +230,23 @@ function displayArtists() {
 
     const content = document.createElement("div");
     content.className = "artist-card-content";
-
     const name = document.createElement("h3");
     name.textContent = artist.name || "Unknown Artist";
-
     const count = document.createElement("p");
     count.textContent = songs.length + " ARCHIVED SONGS";
-
     content.append(name,count);
     card.appendChild(content);
-
     card.onclick = () => openArtist(artist);
     container.appendChild(card);
   });
 
-  if(!allArtists.length) {
-    container.textContent = "No artists have been added yet.";
-  }
+  if(!allArtists.length) container.textContent = "No artists have been added yet.";
 }
 
 function showOnly(section) {
   ["home","artistPage","projectPage"].forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
-
   document.getElementById(section).classList.remove("hidden");
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -657,15 +254,11 @@ function showOnly(section) {
 function openArtist(artist) {
   currentArtist = artist;
   showOnly("artistPage");
-
   document.getElementById("artistName").textContent = artist.name;
   document.getElementById("artistDescription").textContent =
     "Explore the unreleased archive of " + artist.name + ".";
 
-  const songs = allSongs.filter(song =>
-    String(song.artist_id) === String(artist.id)
-  );
-
+  const songs = allSongs.filter(song => String(song.artist_id) === String(artist.id));
   const groups = {};
 
   songs.forEach(song => {
@@ -680,7 +273,6 @@ function openArtist(artist) {
   Object.entries(groups).forEach(([name,tracks]) => {
     const card = document.createElement("div");
     card.className = "project-card";
-
     const cover = tracks.find(song => song.cover_url)?.cover_url;
 
     if(cover) {
@@ -698,48 +290,23 @@ function openArtist(artist) {
 
     const title = document.createElement("h3");
     title.textContent = name;
-
     const count = document.createElement("p");
     count.textContent = tracks.length + " TRACKS";
-
     card.append(title,count);
     card.onclick = () => openProject(name,tracks);
-
     container.appendChild(card);
   });
 
   document.getElementById("projectMessage").textContent =
-    Object.keys(groups).length
-      ? ""
-      : "No projects have been added for this artist yet.";
-}
-
-function getSongTitle(song) {
-  const savedTitle = String(song.title ?? "").trim();
-
-  if(savedTitle) return savedTitle;
-
-  // Fallback for the first archived song while its database title is checked.
-  if(
-    currentArtist &&
-    currentArtist.name?.toLowerCase() === "future" &&
-    song.era?.toLowerCase() === "never liked you"
-  ) {
-    return "Rack Race";
-  }
-
-  return "Title missing in database";
+    Object.keys(groups).length ? "" : "No projects have been added for this artist yet.";
 }
 
 function openProject(name,tracks) {
   currentTracks = tracks || [];
   showOnly("projectPage");
-
   document.getElementById("projectName").textContent = name;
-
   document.getElementById("trackCount").textContent =
     currentArtist.name + " · " + currentTracks.length + " TRACKS";
-
   document.getElementById("trackTotal").textContent =
     currentTracks.length + " SONGS";
 
@@ -783,7 +350,6 @@ function openProject(name,tracks) {
 
     const artist = document.createElement("p");
     artist.textContent = currentArtist.name;
-
     info.append(title,artist);
 
     if(song.audio_url) {
@@ -801,15 +367,15 @@ function openProject(name,tracks) {
 
     play.onclick = () => {
       const audio = info.querySelector("audio");
-      if(audio) {
-        if(audio.paused) {
-          document.querySelectorAll("#tracklist audio").forEach(a => {
-            if(a !== audio) a.pause();
-          });
-          audio.play();
-        } else {
-          audio.pause();
-        }
+      if(!audio) return;
+
+      if(audio.paused) {
+        document.querySelectorAll("#tracklist audio").forEach(a => {
+          if(a !== audio) a.pause();
+        });
+        audio.play().catch(error => console.error("Playback error:",error));
+      } else {
+        audio.pause();
       }
     };
 
@@ -817,9 +383,7 @@ function openProject(name,tracks) {
     container.appendChild(card);
   });
 
-  if(!currentTracks.length) {
-    container.textContent = "No songs in this project yet.";
-  }
+  if(!currentTracks.length) container.textContent = "No songs in this project yet.";
 }
 
 function goHome() {
@@ -834,28 +398,17 @@ document.getElementById("search").addEventListener("input",event => {
   const query = event.target.value.toLowerCase().trim();
   const results = document.getElementById("results");
   results.replaceChildren();
-
   if(!query) return;
 
-  let matches = [];
+  const matches = [];
 
   allSongs.forEach(song => {
-    const artist = allArtists.find(item =>
-      String(item.id) === String(song.artist_id)
-    );
+    const artist = allArtists.find(item => String(item.id) === String(song.artist_id));
+    const titleMatch = getSongTitle(song).toLowerCase().includes(query);
+    const eraMatch = (song.era || "").toLowerCase().includes(query);
+    const artistMatch = (artist?.name || "").toLowerCase().includes(query);
 
-    const titleMatch =
-      getSongTitle(song).toLowerCase().includes(query);
-
-    const eraMatch =
-      (song.era || "").toLowerCase().includes(query);
-
-    const artistMatch =
-      (artist?.name || "").toLowerCase().includes(query);
-
-    if(titleMatch || eraMatch || artistMatch) {
-      matches.push({song,artist});
-    }
+    if(titleMatch || eraMatch || artistMatch) matches.push({song,artist});
   });
 
   matches.forEach(({song,artist}) => {
@@ -866,35 +419,26 @@ document.getElementById("search").addEventListener("input",event => {
     title.textContent = getSongTitle(song);
 
     const subtitle = document.createElement("small");
-    subtitle.textContent =
-      (artist?.name || "Unknown Artist") +
-      " · " + (song.era || "Unsorted");
-
+    subtitle.textContent = (artist?.name || "Unknown Artist") + " · " + (song.era || "Unsorted");
     card.append(title,subtitle);
 
     card.onclick = () => {
-      if(artist) {
-        const projectTracks = allSongs.filter(item =>
-          String(item.artist_id) === String(artist.id) &&
-          (item.era || "Unsorted Projects") ===
-          (song.era || "Unsorted Projects")
-        );
-
-        openArtist(artist);
-        openProject(song.era || "Unsorted Projects",projectTracks);
-      }
+      if(!artist) return;
+      const projectTracks = allSongs.filter(item =>
+        String(item.artist_id) === String(artist.id) &&
+        normalize(item.era || "Unsorted Projects") === normalize(song.era || "Unsorted Projects")
+      );
+      openArtist(artist);
+      openProject(song.era || "Unsorted Projects",projectTracks);
     };
 
     results.appendChild(card);
   });
 
-  if(!matches.length) {
-    results.textContent = "No matching songs found.";
-  }
+  if(!matches.length) results.textContent = "No matching songs found.";
 });
 
 loadArchive();
 </script>
-
 </body>
 </html>
