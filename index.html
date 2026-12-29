@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -135,6 +136,7 @@ main{max-width:1120px;margin:auto;padding:28px 5% 135px}
 .admin-message.error{color:#ff9cbd}
 .admin-user{font-size:12px;color:var(--muted);margin-top:10px}
 .admin-hidden{display:none!important}
+.action-pill:disabled{opacity:.55;cursor:wait}
 
 /* Mini player */
 .player-bar{
@@ -165,7 +167,7 @@ main{max-width:1120px;margin:auto;padding:28px 5% 135px}
 /* Expanded player */
 .now-playing-sheet{
   position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:space-between;
-  padding: max(18px,env(safe-area-inset-top)) 6% max(28px,env(safe-area-inset-bottom));
+  padding:max(18px,env(safe-area-inset-top)) 6% max(28px,env(safe-area-inset-bottom));
   background:#0b0812;overflow-y:auto;transform:translateY(100%);opacity:0;
   pointer-events:none;transition:transform .36s,opacity .24s
 }
@@ -283,7 +285,7 @@ main{max-width:1120px;margin:auto;padding:28px 5% 135px}
 
           <div class="field full">
             <label for="audioFile">Audio file (MP3, WAV, M4A)</label>
-            <input id="audioFile" type="file" 
+            <input id="audioFile" type="file">
           </div>
 
           <div class="field full">
@@ -423,7 +425,7 @@ const audio = $("audioPlayer");
 
 const db = window.supabase.createClient(
   "https://kcyctitmgmaycxbncrik.supabase.co",
-  "sb_publishable_Lr0Qkj893qm2CuOS3W6_Kw_BQ8F9kxC"
+  "sb_publishable_Lr0Qkj893qm2CuOS3W6_KwBQ8F9kxC"
 );
 
 const BUCKET = "archive-audio";
@@ -603,6 +605,14 @@ async function uploadSong() {
 
   if (!title) return setAdminMessage("Enter a song title.", true);
   if (!audioFile) return setAdminMessage("Choose an audio file first.", true);
+
+  const fileName = audioFile.name.toLowerCase();
+  const allowedAudio = /\.(mp3|wav|m4a|aac|flac|ogg)$/i.test(fileName);
+
+  if (!allowedAudio) {
+    return setAdminMessage("Please choose an MP3, WAV, M4A, AAC, FLAC, or OGG audio file.", true);
+  }
+
   if (!artistId && !newArtistName) {
     return setAdminMessage("Choose an artist or enter a new artist name.", true);
   }
@@ -755,7 +765,6 @@ async function loadArchive() {
     allArtists = artistsResult.data || [];
     allSongs = songsResult.data || [];
 
-    // Private storage files need temporary signed URLs for playback.
     const sessionResult = await db.auth.getSession();
     const isAdmin = sessionResult.data.session?.user?.id === ADMIN_UID;
 
