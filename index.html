@@ -198,7 +198,32 @@ main{max-width:1120px;margin:auto;padding:28px 5% 135px}
 .queue-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cut-overlay{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle at center,transparent 45%,rgba(168,117,255,.22));opacity:0;transition:opacity .25s}
 .cut-overlay.active{opacity:1}
+.account-panel {
+  display:none;
+  position:fixed;
+  top:75px;
+  right:5%;
+  z-index:60;
+  width:min(380px,90vw);
+  padding:22px;
+  background:rgba(15,10,26,.98);
+  border:1px solid rgba(168,117,255,.4);
+  border-radius:18px;
+  box-shadow:0 18px 50px #000c;
+}
 
+.account-panel.open {
+  display:block;
+}
+
+.account-panel .field input {
+  width:100%;
+  padding:12px;
+  border:1px solid rgba(168,117,255,.25);
+  border-radius:10px;
+  background:#100c1b;
+  color:var(--text);
+}
 @media(max-width:640px){
   header{padding:12px 4%;gap:8px}
   .logo{font-size:13px}
@@ -229,10 +254,38 @@ main{max-width:1120px;margin:auto;padding:28px 5% 135px}
   <div class="logo" onclick="goHome()">UNRELEASED <span>ARCHIVE</span></div>
   <div class="header-actions">
     <input class="search" id="search" placeholder="Artists, songs, eras">
-    <button class="admin-trigger" onclick="toggleAdmin()">Admin</button>
+    <button class="admin-trigger" onclick="toggleAccount()">Account</button>
+<button class="admin-trigger" onclick="toggleAdmin()">Admin</button>
   </div>
 </header>
+<div class="account-panel" id="accountPanel">
+  <h2 class="admin-heading">Your Account</h2>
+  <p class="admin-description">Create an account or sign in to UNRELEASED ARCHIVE.</p>
 
+  <div id="accountLoginFields">
+    <div class="field">
+      <label for="accountEmail">Email</label>
+      <input id="accountEmail" type="email" placeholder="Your email" autocomplete="email">
+    </div>
+
+    <div class="field" style="margin-top:12px">
+      <label for="accountPassword">Password</label>
+      <input id="accountPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+    </div>
+
+    <div class="admin-buttons">
+      <button class="action-pill action-primary" onclick="accountSignUp()">Create Account</button>
+      <button class="action-pill action-secondary" onclick="accountLogin()">Sign In</button>
+    </div>
+  </div>
+
+  <div id="accountSignedIn" class="admin-hidden">
+    <p id="accountUser" class="admin-user"></p>
+    <button class="action-pill action-secondary" onclick="accountLogout()">Sign Out</button>
+  </div>
+
+  <div class="admin-message" id="accountMessage"></div>
+</div>
 <main>
   <section id="home" class="view active">
     <h1 class="page-title">Library</h1>
@@ -456,7 +509,93 @@ function showView(id) {
 function toggleAdmin() {
   $("adminPanel").classList.toggle("open");
 }
+function toggleAccount() {
+  $("accountPanel").classList.toggle("open");
+}
 
+function setAccountMessage(message, isError = false) {
+  $("accountMessage").textContent = message;
+  $("accountMessage").classList.toggle("error", isError);
+}
+
+function updateAccountUI(session) {
+  const signedIn = Boolean(session?.user);
+
+  $("accountLoginFields").classList.toggle("admin-hidden", signedIn);
+  $("accountSignedIn").classList.toggle("admin-hidden", !signedIn);
+
+  $("accountUser").textContent = signedIn
+    ? "Signed in as " + session.user.email
+    : "";
+}
+
+async function accountSignUp() {
+  const email = $("accountEmail").value.trim();
+  const password = $("accountPassword").value;
+
+  if (!email || !password) {
+    return setAccountMessage("Enter your email and password.", true);
+  }
+
+  if (password.length < 6) {
+    return setAccountMessage("Your password must be at least 6 characters.", true);
+  }
+
+  setAccountMessage("Creating your account...");
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.origin
+    }
+  });
+
+  if (error) {
+    return setAccountMessage(error.message, true);
+  }
+
+  if (data.session) {
+    updateAccountUI(data.session);
+    setAccountMessage("Your account has been created!");
+  } else {
+    setAccountMessage("Almost there! Check your email for a confirmation link.");
+  }
+}
+
+async function accountLogin() {
+  const email = $("accountEmail").value.trim();
+  const password = $("accountPassword").value;
+
+  if (!email || !password) {
+    return setAccountMessage("Enter your email and password.", true);
+  }
+
+  setAccountMessage("Signing in...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    return setAccountMessage(error.message, true);
+  }
+
+  updateAccountUI(data.session);
+  setAccountMessage("Welcome back!");
+}
+
+async function accountLogout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    return setAccountMessage(error.message, true);
+  }
+
+  updateAccountUI(null);
+  setAccountMessage("You've signed out.");
+}
 function setAdminMessage(message, isError = false) {
   $("adminMessage").textContent = message;
   $("adminMessage").classList.toggle("error", isError);
@@ -522,6 +661,7 @@ async function adminLogout() {
 
 db.auth.onAuthStateChange((_event, session) => {
   updateAdminUI(session);
+  updateAccountUI(session);
 });
 
 function populateArtistSelect() {
