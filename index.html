@@ -1,1158 +1,1303 @@
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090d" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Vault Archive — Artist Player</title>
-  <style>
-    :root {
-      --bg: #09090d;
-      --surface: #121219;
-      --surface-2: #1b1b25;
-      --surface-3: #252533;
-      --text: #f6f6fa;
-      --muted: #9b9bae;
-      --accent: #ffffff;
-      --accent-soft: rgba(255, 255, 255, 0.14);
-      --border: rgba(255, 255, 255, 0.09);
-      --danger: #ff5c77;
-      --radius-lg: 22px;
-      --radius-md: 15px;
-      --radius-sm: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-      min-height: 100dvh;
-      overscroll-behavior-x: none;
-    }
-
-    button, input {
-      font: inherit;
-      color: inherit;
-    }
-
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-      background: rgba(9, 9, 13, 0.86);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-left, .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 72px;
-    }
-
-    .header-right {
-      justify-content: flex-end;
-    }
-
-    .brand {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.12s ease, background 0.12s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-      background: var(--surface-3);
-    }
-
-    .icon-btn[hidden] {
-      display: none;
-    }
-
-    .app-main {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 14px 16px 132px;
-    }
-
-    .search-wrap {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .search-input {
-      flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .pill-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-
-    .pill-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .pill {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    /* Artist swipe stage */
-    .stage-wrap {
-      position: relative;
-      overflow: hidden;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      margin-bottom: 16px;
-      touch-action: pan-y;
-    }
-
-    .stage-track {
-      display: flex;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-
-    .stage-track.dragging {
-      transition: none;
-    }
-
-    .stage-slide {
-      flex: 0 0 100%;
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 16px;
-      align-items: center;
-      cursor: pointer;
-    }
-
-    .stage-art {
-      width: 112px;
-      height: 112px;
-      border-radius: var(--radius-md);
-      object-fit: cover;
-      background: var(--surface-2);
-    }
-
-    .stage-kicker {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .stage-title {
-      font-size: 24px;
-      font-weight: 800;
-      margin: 4px 0;
-      letter-spacing: -0.02em;
-    }
-
-    .stage-sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .dots {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      padding: 0 0 14px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--surface-3);
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .dot.active {
-      width: 20px;
-      background: var(--text);
-    }
-
-    .artist-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .artist-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    .artist-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .artist-card:active {
-      transform: scale(0.98);
-    }
-
-    .artist-card.selected {
-      border-color: rgba(255, 255, 255, 0.45);
-    }
-
-    .artist-card img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      display: block;
-    }
-
-    .artist-card-name {
-      font-weight: 700;
-      font-size: 15px;
-      margin-top: 9px;
-    }
-
-    .artist-card-meta {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    .detail-banner {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px;
-      border-radius: var(--radius-lg);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .detail-banner img {
-      width: 86px;
-      height: 86px;
-      border-radius: var(--radius-md);
-      object-fit: cover;
-      flex: 0 0 86px;
-    }
-
-    .detail-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .track-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    .track-item.active {
-      background: var(--surface-2);
-      border-color: rgba(255, 255, 255, 0.36);
-    }
-
-    .track-idx {
-      width: 24px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .track-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .track-name {
-      font-weight: 650;
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-sub {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .fav-btn {
-      background: transparent;
-      border: none;
-      font-size: 17px;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    /* Mini player */
-    .mini-player {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(12px + env(safe-area-inset-bottom));
-      z-index: 50;
-      max-width: 796px;
-      margin: 0 auto;
-      border-radius: 20px;
-      background: rgba(22, 22, 31, 0.94);
-      backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-
-    .mini-progress-bar {
-      height: 3px;
-      background: rgba(255, 255, 255, 0.12);
-      width: 100%;
-    }
-
-    .mini-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--text);
-      transition: width 0.2s linear;
-    }
-
-    .mini-row {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 12px;
-    }
-
-    .mini-art {
-      width: 48px;
-      height: 48px;
-      border-radius: 11px;
-      object-fit: cover;
-      background: var(--surface-3);
-      cursor: pointer;
-      flex: 0 0 48px;
-    }
-
-    .mini-info {
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
-
-    .mini-title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mini-artist {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mini-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ctrl-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ctrl-btn.primary {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    /* Fullscreen Now Playing sheet */
-    .now-playing-sheet {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: linear-gradient(180deg, #1d1d2a 0%, #09090d 62%);
-      padding: calc(18px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow-y: auto;
-    }
-
-    .now-playing-sheet.open {
-      display: flex;
-    }
-
-    .sheet-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .sheet-art {
-      width: min(340px, 78vw);
-      aspect-ratio: 1 / 1;
-      border-radius: 24px;
-      object-fit: cover;
-      margin: 20px auto;
-      display: block;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .scrubber {
-      width: 100%;
-      accent-color: var(--text);
-      cursor: pointer;
-    }
-
-    .time-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .sheet-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin: 18px 0;
-    }
-
-    .sheet-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    .sheet-btn.big {
-      width: 68px;
-      height: 68px;
-      background: var(--text);
-      color: var(--bg);
-      font-size: 22px;
-    }
-
-    .sheet-btn.toggled {
-      border-color: var(--text);
-      background: var(--accent-soft);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNRELEASED ARCHIVE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#05040a;
+  --surface:rgba(168,117,255,.08);
+  --surface-hover:rgba(168,117,255,.15);
+  --accent:#a875ff;
+  --accent-soft:rgba(168,117,255,.17);
+  --ice:#91dfff;
+  --text:#f8f7ff;
+  --muted:#a19bad;
+  --divider:rgba(185,155,255,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background-color:var(--bg);
+  background-image:
+    radial-gradient(circle,rgba(133,211,255,.58) 1px,transparent 1.8px),
+    radial-gradient(circle,rgba(168,117,255,.32) 1px,transparent 1.8px),
+    radial-gradient(ellipse at 50% -20%,rgba(112,57,190,.22),transparent 65%);
+  background-size:47px 47px,83px 83px,100% 100%;
+  background-position:0 0,24px 19px,center;
+  background-attachment:fixed;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh
+}
+button,input,select{font:inherit;outline:none}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:1.5px solid var(--ice);outline-offset:2px}
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;padding:14px 5%;
+  background:rgba(5,4,10,.9);backdrop-filter:blur(28px);
+  border-bottom:1px solid rgba(168,117,255,.18)
+}
+.logo{font-size:16px;font-weight:800;letter-spacing:.4px;cursor:pointer;white-space:nowrap}
+.logo span{color:var(--accent);text-shadow:0 0 16px rgba(168,117,255,.5)}
+.header-actions{display:flex;align-items:center;gap:9px}
+.search{
+  width:min(300px,40vw);padding:9px 15px;border:1px solid rgba(168,117,255,.18);
+  border-radius:10px;background:rgba(168,117,255,.08);color:var(--text);font-size:14px
+}
+.search::placeholder{color:var(--muted)}
+.search:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(168,117,255,.1)}
+.admin-trigger{
+  padding:9px 13px;border-radius:10px;border:1px solid rgba(168,117,255,.3);
+  background:rgba(168,117,255,.12);font-size:13px;font-weight:600
+}
+main{max-width:1120px;margin:auto;padding:28px 5% 135px}
+.view{display:none;animation:fadeIn .22s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-.03em;margin:4px 0 6px}
+.subtitle{color:var(--muted);font-size:15px;margin:0 0 28px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 16px}
+.section-title{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:10px}
+.section-title:after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ice);box-shadow:0 0 8px var(--ice)}
+.rack-hint{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px 18px}
+.card{cursor:pointer;transition:transform .2s}
+.card:active{transform:scale(.97)}
+.card-img-wrap{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#171321;border:1px solid rgba(168,117,255,.17);box-shadow:0 8px 24px #0008}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.card:hover img{transform:scale(1.03)}
+.card-info{padding:9px 2px 0}
+.card-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.cd-rack{display:flex;gap:22px;overflow-x:auto;padding:16px 6px 26px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(168,117,255,.45) transparent}
+.cd-rack::-webkit-scrollbar{height:6px}
+.cd-rack::-webkit-scrollbar-thumb{background:rgba(168,117,255,.4);border-radius:999px}
+.cd-case{flex:0 0 212px;scroll-snap-align:start;cursor:pointer;transition:transform .28s}
+.cd-case:hover{transform:translateY(-8px)}
+.cd-jewel{position:relative;width:212px;height:192px;border-radius:6px 12px 12px 6px;background:linear-gradient(135deg,#ffffff2e,#a875ff1a 38%,#000a);border:1px solid rgba(185,155,255,.3);box-shadow:0 18px 38px #000b,inset 0 1px #ffffff38;overflow:hidden;display:flex;align-items:center}
+.cd-jewel:before{content:"";position:relative;z-index:3;width:18px;height:100%;flex-shrink:0;background:linear-gradient(90deg,#ffffff42,#a875ff1a 55%,#0009);border-right:1px solid #ffffff29}
+.cd-disc{position:absolute;right:-36px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle at center,#111 0 19%,#ffffff40 20% 21%,transparent 22%),conic-gradient(from 40deg,#ffffff0a,#a875ff52,#91dfff4d,#ffffff0d,#a875ff3d);border:1px solid #b99bff40;z-index:1;transition:transform .35s}
+.cd-case:hover .cd-disc{transform:translateX(18px) rotate(22deg)}
+.cd-art{position:relative;z-index:2;width:174px;height:174px;object-fit:cover;border-radius:4px;background:#171321}
+.cd-jewel:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 22%,#ffffff2e 38%,transparent 52%)}
+.cd-meta{padding:11px 4px 0}
+.cd-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--accent);padding:4px 0;margin-bottom:18px;font-size:15px}
+.album-hero{position:relative;display:flex;align-items:flex-end;gap:28px;padding:16px 0 30px;margin-bottom:8px}
+.album-art{width:220px;height:220px;border-radius:12px;object-fit:cover;background:#171321;box-shadow:0 18px 46px #000b;flex-shrink:0}
+.album-meta{min-width:0;padding-bottom:4px}
+.album-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.album-title{font-size:clamp(26px,4.5vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0}
+.album-artist{font-size:20px;font-weight:500;color:var(--accent);margin:6px 0 0;cursor:pointer}
+.album-info{font-size:13px;color:var(--muted);margin:10px 0 0}
+.album-actions{display:flex;gap:12px;margin-top:20px}
+.action-pill{border:0;border-radius:12px;padding:11px 22px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.action-primary{background:linear-gradient(135deg,#b78cff,#8250df);color:white;box-shadow:0 5px 20px #a875ff40}
+.action-secondary{background:rgba(168,117,255,.1);color:var(--text);border:1px solid rgba(168,117,255,.22)}
+.action-secondary.active{background:var(--accent-soft);border-color:var(--accent)}
+.track-list{border-top:1px solid var(--divider)}
+.track{display:flex;align-items:center;gap:14px;padding:13px 10px;border-bottom:1px solid var(--divider);cursor:pointer;border-radius:8px}
+.track:hover,.track.playing{background:var(--accent-soft)}
+.track-num{width:24px;text-align:center;font-size:14px;color:var(--muted);flex-shrink:0}
+.track.playing .track-num,.track.playing .track-title{color:var(--ice)}
+.track-info{min-width:0;flex:1}
+.track-title{font-size:15.5px;font-weight:500;overflow-wrap:anywhere}
+.track-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.empty{padding:40px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--divider);border-radius:14px}
+.status{color:var(--muted);font-size:13px;margin-top:24px}
+
+/* Admin uploader */
+.admin-panel{
+  display:none;margin:20px 0 30px;padding:22px;
+  background:rgba(15,10,26,.94);border:1px solid rgba(168,117,255,.32);
+  border-radius:18px;box-shadow:0 12px 40px #0008
+}
+.admin-panel.open{display:block}
+.admin-heading{font-size:21px;font-weight:800;margin:0 0 5px}
+.admin-description{font-size:13px;color:var(--muted);margin:0 0 20px}
+.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input,.field select{
+  width:100%;padding:12px;border:1px solid rgba(168,117,255,.25);
+  border-radius:10px;background:#100c1b;color:var(--text);min-width:0
+}
+.field input[type=file]{font-size:12px}
+.field select option{background:#100c1b}
+.admin-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.admin-message{font-size:13px;color:var(--ice);margin-top:14px;white-space:pre-wrap}
+.admin-message.error{color:#ff9cbd}
+.admin-user{font-size:12px;color:var(--muted);margin-top:10px}
+.admin-hidden{display:none!important}
+.action-pill:disabled{opacity:.55;cursor:wait}
+
+/* Mini player */
+.player-bar{
+  position:fixed;left:12px;right:12px;bottom:12px;z-index:30;max-width:1080px;margin:auto;
+  background:rgba(15,11,25,.94);backdrop-filter:blur(32px);
+  border:1px solid rgba(168,117,255,.3);border-radius:18px;padding:11px 18px;
+  box-shadow:0 14px 44px #000b;display:flex;align-items:center;gap:18px;
+  transform:translateY(140%);transition:transform .3s
+}
+.player-bar.visible{transform:translateY(0)}
+.player-top-row{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.player-meta{display:flex;align-items:center;gap:12px;min-width:0;flex:1;cursor:pointer;padding:2px 4px;border-radius:12px}
+.player-meta img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#211a30;flex-shrink:0}
+.player-text{min-width:0}
+.player-title{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-artist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.expand-hint{border:1px solid #a875ff33;background:#a875ff1a;color:var(--text);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.player-controls{display:flex;flex-direction:column;align-items:center;gap:7px;width:min(440px,48%)}
+.player-btns{display:flex;align-items:center;gap:14px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#eee}
+.icon-btn.primary{width:42px;height:42px;background:linear-gradient(135deg,#b78cff,#8250df);color:white}
+.icon-btn svg{width:18px;height:18px;fill:currentColor}
+.progress-row{width:100%;display:flex;align-items:center;gap:9px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress-bar{flex:1;appearance:none;height:3px;border-radius:999px;background:#ffffff33;cursor:pointer}
+.progress-bar::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ice);box-shadow:0 0 8px var(--ice)}
+.progress-bar::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--ice)}
+
+/* Expanded player */
+.now-playing-sheet{
+  position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:space-between;
+  padding:max(18px,env(safe-area-inset-top)) 6% max(28px,env(safe-area-inset-bottom));
+  background:#0b0812;overflow-y:auto;transform:translateY(100%);opacity:0;
+  pointer-events:none;transition:transform .36s,opacity .24s
+}
+.now-playing-sheet.open{transform:translateY(0);opacity:1;pointer-events:auto}
+.sheet-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;filter:blur(72px) saturate(1.5) brightness(.38);transform:scale(1.25)}
+.sheet-inner{position:relative;z-index:1;width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:22px}
+.sheet-top{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px}
+.sheet-grabber{width:42px;height:5px;border-radius:999px;background:#ffffff52;border:0;padding:0}
+.sheet-close{position:absolute;left:0;width:38px;height:38px;border-radius:50%;border:1px solid #a875ff33;background:#a875ff1f;color:var(--text)}
+.sheet-art-wrap{width:100%;aspect-ratio:1;max-width:380px;margin:4px auto 0;border-radius:20px;overflow:hidden;background:#171321;border:1px solid #a875ff33;box-shadow:0 28px 68px #000b;cursor:pointer}
+.sheet-art-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.sheet-titles{min-width:0}
+.sheet-title{font-size:clamp(22px,5vw,28px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-artist{font-size:16px;font-weight:500;color:var(--ice);margin-top:4px}
+.sheet-progress .progress-bar{height:5px}
+.sheet-transport{display:flex;align-items:center;justify-content:center;gap:32px;padding:4px 0}
+.sheet-btn{width:52px;height:52px;border-radius:50%;border:0;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center}
+.sheet-btn svg{width:30px;height:30px;fill:currentColor}
+.sheet-btn.main{width:72px;height:72px;background:linear-gradient(135deg,#b78cff,#8250df);border:1px solid #ffffff30}
+.sheet-footer{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.queue-drawer{margin-top:6px;border-radius:16px;background:#05030ca6;border:1px solid #a875ff33;overflow:hidden;max-height:0;opacity:0;transition:max-height .32s,opacity .25s}
+.queue-drawer.open{max-height:290px;opacity:1;overflow-y:auto}
+.queue-header{position:sticky;top:0;background:#110c1bf0;padding:11px 14px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--divider)}
+.queue-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #a875ff1a;cursor:pointer}
+.queue-item.active{background:var(--accent-soft)}
+.queue-idx{width:22px;font-size:12.5px;color:var(--muted);text-align:center}
+.queue-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cut-overlay{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle at center,transparent 45%,rgba(168,117,255,.22));opacity:0;transition:opacity .25s}
+.cut-overlay.active{opacity:1}
+.account-panel {
+  display:none;
+  position:fixed;
+  top:75px;
+  right:5%;
+  z-index:60;
+  width:min(380px,90vw);
+  padding:22px;
+  background:rgba(15,10,26,.98);
+  border:1px solid rgba(168,117,255,.4);
+  border-radius:18px;
+  box-shadow:0 18px 50px #000c;
+}
+
+.account-panel.open {
+  display:block;
+}
+
+.account-panel .field input {
+  width:100%;
+  padding:12px;
+  border:1px solid rgba(168,117,255,.25);
+  border-radius:10px;
+  background:#100c1b;
+  color:var(--text);
+}
+@media(max-width:640px){
+ header{
+  padding:12px 4%;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.logo{
+  font-size:14px;
+  width:100%;
+  text-align:center;
+}
+
+.header-actions{
+  width:100%;
+  display:flex;
+  gap:8px;
+}
+
+.search{
+  flex:1;
+  width:auto;
+  min-width:0;
+  padding:10px;
+  font-size:12px;
+}
+
+.admin-trigger{
+  flex-shrink:0;
+  padding:9px 12px;
+  font-size:12px;
+}
+  main{padding:20px 4% 155px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+  .cd-case{flex:0 0 184px}
+  .cd-jewel{width:184px;height:166px}
+  .cd-art{width:148px;height:148px}
+  .cd-disc{width:150px;height:150px}
+  .album-hero{flex-direction:column;align-items:center;text-align:center;gap:18px;padding:8px 0 24px}
+  .album-art{width:230px;height:230px}
+  .album-actions{justify-content:center;width:100%}
+  .action-pill{flex:1;justify-content:center;padding:11px 12px}
+  .player-bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}
+  .player-controls{width:100%}
+  .admin-form{grid-template-columns:1fr}
+}
+</style>
 </head>
+
 <body>
-  <header class="app-header">
-    <div class="header-left">
-      <button id="backBtn" class="icon-btn" hidden>← Back</button>
-    </div>
-    <div id="headerTitle" class="brand">Vault Archive</div>
-    <div class="header-right">
-      <button id="queueToggleBtn" class="icon-btn">Now Playing</button>
-    </div>
-  </header>
+<div class="cut-overlay" id="cutOverlay"></div>
 
-  <main id="appMain" class="app-main">
-    <div class="search-wrap">
-      <input id="searchInput" class="search-input" type="search" placeholder="Search artists or unreleased tracks..." />
+<header>
+  <div class="logo" onclick="goHome()">UNRELEASED <span>ARCHIVE</span></div>
+  <div class="header-actions">
+    <input class="search" id="search" placeholder="Artists, songs, eras">
+    <button class="admin-trigger" onclick="toggleAccount()">Account</button>
+<button class="admin-trigger" onclick="toggleAdmin()">Admin</button>
+  </div>
+</header>
+<div class="account-panel" id="accountPanel">
+  <h2 class="admin-heading">Your Account</h2>
+  <p class="admin-description">Create an account or sign in to UNRELEASED ARCHIVE.</p>
+
+  <div id="accountLoginFields">
+    <div class="field">
+      <label for="accountEmail">Email</label>
+      <input id="accountEmail" type="email" placeholder="Your email" autocomplete="email">
     </div>
 
-    <div class="pill-row" id="filterPills">
-      <button class="pill active" data-filter="all">All Artists</button>
-      <button class="pill" data-filter="favorites">Favorites</button>
-      <button class="pill" data-filter="recent">Recently Played</button>
+    <div class="field" style="margin-top:12px">
+      <label for="accountPassword">Password</label>
+      <input id="accountPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password">
     </div>
 
-    <!-- Home / Artists View -->
-    <section id="homeView" class="view active">
-      <div class="stage-wrap" id="artistStage">
-        <div class="stage-track" id="stageTrack"></div>
-      </div>
-      <div class="dots" id="stageDots"></div>
-      <div class="artist-grid" id="artistGrid"></div>
-    </section>
-
-    <!-- Artist Detail View -->
-    <section id="detailView" class="view">
-      <div class="detail-banner">
-        <img id="detailArt" src="./assets/logo.png" alt="" />
-        <div style="flex:1;min-width:0;">
-          <div class="stage-kicker">Artist Catalog</div>
-          <h2 id="detailName" style="margin:2px 0;font-size:22px;"></h2>
-          <div id="detailMeta" class="stage-sub"></div>
-          <div class="detail-actions">
-            <button id="playAllBtn" class="icon-btn">▶ Play All</button>
-            <button id="shuffleAllBtn" class="icon-btn">🔀 Shuffle</button>
-            <button id="prevArtistBtn" class="icon-btn">‹ Prev Artist</button>
-            <button id="nextArtistBtn" class="icon-btn">Next Artist ›</button>
-          </div>
-        </div>
-      </div>
-      <div id="trackList" class="track-list"></div>
-    </section>
-  </main>
-
-  <!-- Persistent Mini Player -->
-  <div class="mini-player">
-    <div class="mini-progress-bar">
-      <div id="miniProgressFill" class="mini-progress-fill"></div>
-    </div>
-    <div class="mini-row">
-      <img id="miniArt" class="mini-art" src="./assets/logo.png" alt="Cover" />
-      <div id="miniMeta" class="mini-info">
-        <div id="miniTitle" class="mini-title">Nothing playing</div>
-        <div id="miniArtist" class="mini-artist">Tap any track to start</div>
-      </div>
-      <div class="mini-controls">
-        <button id="miniPrevBtn" class="ctrl-btn" aria-label="Previous">⏮</button>
-        <button id="miniPlayBtn" class="ctrl-btn primary" aria-label="Play or pause">▶</button>
-        <button id="miniNextBtn" class="ctrl-btn" aria-label="Next">⏭</button>
-      </div>
+    <div class="admin-buttons">
+      <button class="action-pill action-primary" onclick="accountSignUp()">Create Account</button>
+      <button class="action-pill action-secondary" onclick="accountLogin()">Sign In</button>
     </div>
   </div>
 
-  <!-- Fullscreen Now Playing Sheet -->
-  <section id="nowPlayingSheet" class="now-playing-sheet" aria-hidden="true">
-    <div class="sheet-top">
-      <button id="closeSheetBtn" class="icon-btn">⌄ Close</button>
-      <span class="stage-kicker">Control Center Synced</span>
-      <button id="sheetFavBtn" class="icon-btn">♡ Save</button>
+  <div id="accountSignedIn" class="admin-hidden">
+    <p id="accountUser" class="admin-user"></p>
+    <button class="action-pill action-secondary" onclick="accountLogout()">Sign Out</button>
+  </div>
+
+  <div class="admin-message" id="accountMessage"></div>
+</div>
+<main>
+  <section id="home" class="view active">
+    <h1 class="page-title">Library</h1>
+    <p class="subtitle">Unreleased music, organized by artist and era.</p>
+
+    <div class="admin-panel" id="adminPanel">
+      <h2 class="admin-heading">Archive Admin</h2>
+      <p class="admin-description">Sign in to upload unreleased music to your archive.</p>
+
+      <div id="loginArea">
+        <div class="admin-form">
+          <div class="field full">
+            <label for="adminEmail">Supabase account email</label>
+            <input id="adminEmail" type="email" placeholder="Your account email" autocomplete="username">
+          </div>
+          <div class="field full">
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" type="password" placeholder="Your Supabase password" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="admin-buttons">
+          <button class="action-pill action-primary" onclick="adminLogin()">Sign In</button>
+        </div>
+      </div>
+
+      <div id="uploadArea" class="admin-hidden">
+        <div class="admin-user" id="adminUser"></div>
+        <div class="admin-form">
+          <div class="field full">
+            <label for="uploadArtist">Artist</label>
+            <select id="uploadArtist">
+              <option value="">Choose an artist</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="newArtist">Or add a new artist</label>
+            <input id="newArtist" type="text" placeholder="Artist name (optional)">
+          </div>
+
+          <div class="field">
+            <label for="songTitle">Song title</label>
+            <input id="songTitle" type="text" placeholder="Song title">
+          </div>
+
+          <div class="field">
+            <label for="songEra">Era / project</label>
+            <input id="songEra" type="text" placeholder="Era or project name">
+          </div>
+
+          <div class="field full">
+            <label for="audioFile">Audio file (MP3, WAV, M4A)</label>
+            <input id="audioFile" type="file">
+          </div>
+
+          <div class="field full">
+            <label for="coverFile">Cover art (optional)</label>
+            <input id="coverFile" type="file" accept="image/*">
+          </div>
+        </div>
+
+        <div class="admin-buttons">
+          <button class="action-pill action-primary" id="uploadButton" onclick="uploadSong()">Upload Song</button>
+          <button class="action-pill action-secondary" onclick="adminLogout()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="admin-message" id="adminMessage"></div>
     </div>
 
-    <div>
-      <img id="sheetArt" class="sheet-art" src="./assets/logo.png" alt="Artwork" />
-      <div style="text-align:center;">
-        <h2 id="sheetTitle" style="margin:0;font-size:24px;">No Track Selected</h2>
-        <div id="sheetArtist" style="color:var(--muted);margin-top:4px;font-size:15px;">—</div>
-      </div>
-    </div>
-
-    <div>
-      <input id="scrubber" class="scrubber" type="range" min="0" max="100" value="0" step="0.1" />
-      <div class="time-row">
-        <span id="currentTimeLabel">0:00</span>
-        <span id="durationLabel">0:00</span>
-      </div>
-
-      <div class="sheet-controls">
-        <button id="shuffleBtn" class="sheet-btn" title="Shuffle">🔀</button>
-        <button id="sheetPrevBtn" class="sheet-btn" title="Previous">⏮</button>
-        <button id="sheetPlayBtn" class="sheet-btn big" title="Play/Pause">▶</button>
-        <button id="sheetNextBtn" class="sheet-btn" title="Next">⏭</button>
-        <button id="repeatBtn" class="sheet-btn" title="Repeat">🔁</button>
-      </div>
-    </div>
+    <h2 class="section-title">Artists</h2>
+    <div id="artistGrid" class="grid"></div>
+    <p id="homeStatus" class="status">Loading your archive...</p>
   </section>
 
-  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+  <section id="artistPage" class="view">
+    <button class="back" onclick="goHome()">‹ Library</button>
+    <div class="album-hero">
+      <img class="album-art" id="artistImage" alt="">
+      <div class="album-meta">
+        <div class="album-label">Artist</div>
+        <h1 class="album-title" id="artistName"></h1>
+        <p class="album-info" id="artistCount"></p>
+      </div>
+    </div>
+    <div class="section-head">
+      <h2 class="section-title">CD Rack</h2>
+      <span class="rack-hint">Swipe or scroll to flip cases</span>
+    </div>
+    <div id="projectRack" class="cd-rack"></div>
+  </section>
 
-  <script>
-    const CATALOG = [
-      {
-        id: 'tory-lanez',
-        name: 'Tory Lanez',
-        era: 'Alone At Prom / Vault',
-        artwork: './assets/tory.png',
-        tracks: [
-          { id: 'tory-1', title: 'Dip Slow', album: 'Vault', url: './audio/tory-dip-slow.mp3' },
-          { id: 'tory-2', title: "What's Gone Make You Love Me", album: 'Vault', url: './audio/tory-wgmy.mp3' },
-          { id: 'tory-3', title: 'LUCKY', album: 'Vault', url: './audio/tory-lucky.mp3' },
-          { id: 'tory-4', title: 'I Wanna', album: 'Vault', url: './audio/tory-i-wanna.mp3' }
-        ]
-      },
-      {
-        id: 'future',
-        name: 'Future',
-        era: 'Monster / Vault',
-        artwork: './assets/future.png',
-        tracks: [
-          { id: 'fut-1', title: 'Vault Session 01', album: 'Unreleased', url: './audio/future-01.mp3' },
-          { id: 'fut-2', title: 'Vault Session 02', album: 'Unreleased', url: './audio/future-02.mp3' }
-        ]
-      },
-      {
-        id: 'meek-mill',
-        name: 'Meek Mill',
-        era: 'DC Vault',
-        artwork: './assets/meek.png',
-        tracks: [
-          { id: 'meek-1', title: 'Vault Session 01', album: 'Unreleased', url: './audio/meek-01.mp3' }
-        ]
-      },
-      {
-        id: '2pac',
-        name: '2Pac',
-        era: 'OG Archive',
-        artwork: './assets/2pac.png',
-        tracks: [
-          { id: 'pac-1', title: 'OG Reference 01', album: 'Archive', url: './audio/pac-01.mp3' }
-        ]
-      }
-    ];
+  <section id="projectPage" class="view">
+    <button class="back" onclick="backToArtist()">‹ Artists</button>
+    <div class="album-hero">
+      <img class="album-art" id="projectImage" alt="">
+      <div class="album-meta">
+        <div class="album-label">Unreleased Project</div>
+        <h1 class="album-title" id="projectName"></h1>
+        <div class="album-artist" id="projectArtist" onclick="backToArtist()"></div>
+        <p class="album-info" id="projectCount"></p>
+        <div class="album-actions">
+          <button class="action-pill action-primary" onclick="playFirst()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+            Play
+          </button>
+          <button class="action-pill action-secondary transition-btn" onclick="toggleTransition()">
+            <span class="transition-label">Transition: Off</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="trackList" class="track-list"></div>
+  </section>
+</main>
 
-    const STORAGE_KEY = 'vault_archive_state_v1';
-    const audio = document.getElementById('audio');
+<div class="player-bar" id="playerBar">
+  <div class="player-top-row">
+    <div class="player-meta" onclick="openNowPlaying()">
+      <img id="playerCover" alt="">
+      <div class="player-text">
+        <div class="player-title" id="playerTitle">Not Playing</div>
+        <div class="player-artist" id="playerArtist">—</div>
+      </div>
+    </div>
+    <button class="expand-hint" onclick="openNowPlaying()" aria-label="Expand player">⌃</button>
+  </div>
+  <div class="player-controls">
+    <div class="player-btns">
+      <button class="icon-btn" onclick="prevSong()" aria-label="Previous">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z"/></svg>
+      </button>
+      <button class="icon-btn primary" onclick="togglePlay()" aria-label="Play or Pause">
+        <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="nextSong()" aria-label="Next">
+        <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/></svg>
+      </button>
+    </div>
+    <div class="progress-row">
+      <span class="cur-time">0:00</span>
+      <input type="range" class="progress-bar" value="0" min="0" max="100" step=".1">
+      <span class="dur-time">0:00</span>
+    </div>
+  </div>
+</div>
 
-    const state = {
-      artistIndex: 0,
-      playingArtistIndex: 0,
-      playingTrackIndex: 0,
-      hasTrack: false,
-      shuffle: false,
-      repeat: false,
-      filter: 'all',
-      search: '',
-      favorites: [],
-      recentIds: [],
-      navStack: [{ view: 'home', artistIndex: 0 }]
-    };
+<div class="now-playing-sheet" id="nowPlayingSheet" aria-hidden="true">
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet-inner">
+    <div class="sheet-top">
+      <button class="sheet-close" onclick="closeNowPlaying()">⌄</button>
+      <button class="sheet-grabber" onclick="closeNowPlaying()"></button>
+    </div>
+    <div class="sheet-art-wrap" onclick="jumpToCurrentProject()">
+      <img id="sheetCover" alt="">
+    </div>
+    <div class="sheet-meta">
+      <div class="sheet-titles">
+        <div class="sheet-title" id="sheetTitle">Not Playing</div>
+        <div class="sheet-artist" id="sheetArtist">—</div>
+      </div>
+    </div>
+    <div class="progress-row sheet-progress">
+      <span class="cur-time">0:00</span>
+      <input type="range" class="progress-bar" value="0" min="0" max="100" step=".1">
+      <span class="dur-time">0:00</span>
+    </div>
+    <div class="sheet-transport">
+      <button class="sheet-btn" onclick="prevSong()"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z"/></svg></button>
+      <button class="sheet-btn main" onclick="togglePlay()"><svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg></button>
+      <button class="sheet-btn" onclick="nextSong()"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/></svg></button>
+    </div>
+    <div class="sheet-footer">
+      <button class="action-pill action-secondary transition-btn" onclick="toggleTransition()"><span class="transition-label">Transition: Off</span></button>
+      <button class="action-pill action-secondary" id="queueToggleBtn" onclick="toggleQueueDrawer()">Up Next</button>
+    </div>
+    <div class="queue-drawer" id="queueDrawer">
+      <div class="queue-header" id="queueHeader">Up Next</div>
+      <div id="queueList"></div>
+    </div>
+  </div>
+</div>
 
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
-      if (Array.isArray(saved.recentIds)) state.recentIds = saved.recentIds;
-    } catch (_) {}
+<audio id="audioPlayer"></audio>
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          favorites: state.favorites,
-          recentIds: state.recentIds
-        }));
-      } catch (_) {}
+<script>
+const $ = id => document.getElementById(id);
+const audio = $("audioPlayer");
+
+const db = window.supabase.createClient(
+  "https://kcyctitmgmaycxbncrik.supabase.co",
+  "sb_publishable_Lr0Qkj893qm2CuOS3W6_Kw_BQ8F9kxC"
+);
+
+const BUCKET = "archive-audio";
+const ADMIN_UID = "31209ea6-a661-451f-9ba2-e5d9367732a7";
+const PLAY_PATH = "M8 5.5v13l11-6.5-11-6.5z";
+const PAUSE_PATH = "M6.5 5.5h3.5v13H6.5v-13zm7.5 0h3.5v13H14v-13z";
+
+let allSongs = [];
+let allArtists = [];
+let currentArtist = null;
+let currentProjectName = "";
+let currentProjectCover = "";
+let currentTracks = [];
+let currentSongId = null;
+let currentIndex = -1;
+let transitionEnabled = false;
+let fadeTimer = null;
+let cutTimeout = null;
+let autoTransitionTriggered = false;
+let sheetTouchStartY = 0;
+
+function showView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function toggleAdmin() {
+  $("adminPanel").classList.toggle("open");
+}
+function toggleAccount() {
+  $("accountPanel").classList.toggle("open");
+}
+
+function setAccountMessage(message, isError = false) {
+  $("accountMessage").textContent = message;
+  $("accountMessage").classList.toggle("error", isError);
+}
+
+function updateAccountUI(session) {
+  const signedIn = Boolean(session?.user);
+
+  $("accountLoginFields").classList.toggle("admin-hidden", signedIn);
+  $("accountSignedIn").classList.toggle("admin-hidden", !signedIn);
+
+  $("accountUser").textContent = signedIn
+    ? "Signed in as " + session.user.email
+    : "";
+}
+
+async function accountSignUp() {
+  const email = $("accountEmail").value.trim();
+  const password = $("accountPassword").value;
+
+  if (!email || !password) {
+    return setAccountMessage("Enter your email and password.", true);
+  }
+
+  if (password.length < 6) {
+    return setAccountMessage("Your password must be at least 6 characters.", true);
+  }
+
+  setAccountMessage("Creating your account...");
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.origin
     }
+  });
 
-    function toAbsoluteUrl(path) {
-      return new URL(path, window.location.href).href;
-    }
+  if (error) {
+    return setAccountMessage(error.message, true);
+  }
 
-    function mimeFromUrl(url) {
-      const lower = url.split('?')[0].toLowerCase();
-      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
-      if (lower.endsWith('.webp')) return 'image/webp';
-      return 'image/png';
-    }
+  if (data.session) {
+    updateAccountUI(data.session);
+    setAccountMessage("Your account has been created!");
+  } else {
+    setAccountMessage("Almost there! Check your email for a confirmation link.");
+  }
+}
 
-    function syncMediaSession(artist, track) {
-      if (!('mediaSession' in navigator)) return;
-      const artUrl = toAbsoluteUrl(track.artwork || artist.artwork || './assets/logo.png');
-      const mime = mimeFromUrl(artUrl);
+async function accountLogin() {
+  const email = $("accountEmail").value.trim();
+  const password = $("accountPassword").value;
 
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: artist.name,
-        album: track.album || artist.era || 'Vault Archive',
-        artwork: [
-          { src: artUrl, sizes: '96x96', type: mime },
-          { src: artUrl, sizes: '192x192', type: mime },
-          { src: artUrl, sizes: '256x256', type: mime },
-          { src: artUrl, sizes: '512x512', type: mime }
-        ]
-      });
+  if (!email || !password) {
+    return setAccountMessage("Enter your email and password.", true);
+  }
 
-      navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
-      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-      navigator.mediaSession.setActionHandler('previoustrack', () => stepTrack(-1));
-      navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
-      navigator.mediaSession.setActionHandler('seekto', (details) => {
-        if (typeof details.seekTime === 'number' && Number.isFinite(details.seekTime)) {
-          audio.currentTime = details.seekTime;
-        }
-      });
-    }
+  setAccountMessage("Signing in...");
 
-    function filteredArtists() {
-      const q = state.search.trim().toLowerCase();
-      return CATALOG.map((artist, idx) => ({ artist, idx })).filter(({ artist }) => {
-        const matchesQuery = !q ||
-          artist.name.toLowerCase().includes(q) ||
-          artist.tracks.some(t => t.title.toLowerCase().includes(q));
-        if (!matchesQuery) return false;
-        if (state.filter === 'favorites') {
-          return artist.tracks.some(t => state.favorites.includes(t.id));
-        }
-        if (state.filter === 'recent') {
-          return artist.tracks.some(t => state.recentIds.includes(t.id));
-        }
-        return true;
-      });
-    }
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
-    function renderStage() {
-      const trackEl = document.getElementById('stageTrack');
-      const dotsEl = document.getElementById('stageDots');
-      trackEl.innerHTML = '';
-      dotsEl.innerHTML = '';
+  if (error) {
+    return setAccountMessage(error.message, true);
+  }
 
-      CATALOG.forEach((artist, idx) => {
-        const slide = document.createElement('div');
-        slide.className = 'stage-slide';
-        slide.innerHTML = `
-          <img class="stage-art" src="${artist.artwork}" alt="${artist.name}" />
-          <div>
-            <div class="stage-kicker">Swipe Artists · ${idx + 1} / ${CATALOG.length}</div>
-            <div class="stage-title">${artist.name}</div>
-            <div class="stage-sub">${artist.era} · ${artist.tracks.length} tracks</div>
-          </div>
-        `;
-        slide.addEventListener('click', () => openArtistDetail(idx, true));
-        trackEl.appendChild(slide);
+  updateAccountUI(data.session);
+  setAccountMessage("Welcome back!");
+}
 
-        const dot = document.createElement('button');
-        dot.className = `dot ${idx === state.artistIndex ? 'active' : ''}`;
-        dot.setAttribute('aria-label', `Go to ${artist.name}`);
-        dot.addEventListener('click', () => setStageIndex(idx));
-        dotsEl.appendChild(dot);
-      });
+async function accountLogout() {
+  const { error } = await db.auth.signOut();
 
-      trackEl.style.transform = `translate3d(-${state.artistIndex * 100}%, 0, 0)`;
-    }
+  if (error) {
+    return setAccountMessage(error.message, true);
+  }
 
-    function setStageIndex(idx) {
-      state.artistIndex = (idx + CATALOG.length) % CATALOG.length;
-      renderStage();
-      renderArtistGrid();
-    }
+  updateAccountUI(null);
+  setAccountMessage("You've signed out.");
+}
+function setAdminMessage(message, isError = false) {
+  $("adminMessage").textContent = message;
+  $("adminMessage").classList.toggle("error", isError);
+}
 
-    function renderArtistGrid() {
-      const grid = document.getElementById('artistGrid');
-      const list = filteredArtists();
-      grid.innerHTML = '';
+async function checkAdminSession() {
+  const { data, error } = await db.auth.getSession();
+  if (error) {
+    setAdminMessage(error.message, true);
+    return;
+  }
+  updateAdminUI(data.session);
+}
 
-      list.forEach(({ artist, idx }) => {
-        const card = document.createElement('div');
-        card.className = `artist-card ${idx === state.artistIndex ? 'selected' : ''}`;
-        card.innerHTML = `
-          <img src="${artist.artwork}" alt="${artist.name}" />
-          <div class="artist-card-name">${artist.name}</div>
-          <div class="artist-card-meta">${artist.tracks.length} tracks</div>
-        `;
-        card.addEventListener('click', () => {
-          state.artistIndex = idx;
-          openArtistDetail(idx, true);
-        });
-        grid.appendChild(card);
-      });
-    }
+function updateAdminUI(session) {
+  const isAdmin = session?.user?.id === ADMIN_UID;
+  $("loginArea").classList.toggle("admin-hidden", isAdmin);
+  $("uploadArea").classList.toggle("admin-hidden", !isAdmin);
+  $("adminUser").textContent = isAdmin ? "Signed in as " + session.user.email : "";
 
-    function renderDetail() {
-      const artist = CATALOG[state.artistIndex];
-      document.getElementById('detailArt').src = artist.artwork;
-      document.getElementById('detailName').textContent = artist.name;
-      document.getElementById('detailMeta').textContent = `${artist.era} · ${artist.tracks.length} tracks`;
+  if (session && !isAdmin) {
+    setAdminMessage("This account is not authorized to upload to this archive.", true);
+  } else if (isAdmin) {
+    setAdminMessage("You're signed in. Ready to upload.");
+    populateArtistSelect();
+  }
+}
 
-      const listEl = document.getElementById('trackList');
-      listEl.innerHTML = '';
+async function adminLogin() {
+  const email = $("adminEmail").value.trim();
+  const password = $("adminPassword").value;
 
-      const q = state.search.trim().toLowerCase();
-      artist.tracks.forEach((track, tIdx) => {
-        if (q && !track.title.toLowerCase().includes(q) && !artist.name.toLowerCase().includes(q)) return;
-        const isPlaying = state.hasTrack && state.playingArtistIndex === state.artistIndex && state.playingTrackIndex === tIdx;
-        const isFav = state.favorites.includes(track.id);
+  if (!email || !password) {
+    setAdminMessage("Enter your email and password.", true);
+    return;
+  }
 
-        const row = document.createElement('div');
-        row.className = `track-item ${isPlaying ? 'active' : ''}`;
-        row.innerHTML = `
-          <div class="track-idx">${isPlaying && !audio.paused ? '⏸' : tIdx + 1}</div>
-          <div class="track-meta">
-            <div class="track-name">${track.title}</div>
-            <div class="track-sub">${artist.name} · ${track.album}</div>
-          </div>
-          <button class="fav-btn" aria-label="Favorite">${isFav ? '♥' : '♡'}</button>
-        `;
+  setAdminMessage("Signing in...");
 
-        row.addEventListener('click', (e) => {
-          if (e.target.closest('.fav-btn')) return;
-          playTrack(state.artistIndex, tIdx);
-        });
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
 
-        row.querySelector('.fav-btn').addEventListener('click', () => {
-          toggleFavorite(track.id);
-          renderDetail();
-        });
+  if (error) {
+    setAdminMessage("Sign-in failed: " + error.message, true);
+    return;
+  }
 
-        listEl.appendChild(row);
-      });
-    }
+  if (data.user.id !== ADMIN_UID) {
+    await db.auth.signOut();
+    updateAdminUI(null);
+    setAdminMessage("That account does not have admin permission.", true);
+    return;
+  }
 
-    function applyNavEntry(entry) {
-      const homeView = document.getElementById('homeView');
-      const detailView = document.getElementById('detailView');
-      const backBtn = document.getElementById('backBtn');
-      const headerTitle = document.getElementById('headerTitle');
+  updateAdminUI(data.session);
+  await loadArchive();
+}
 
-      if (entry.view === 'detail') {
-        state.artistIndex = entry.artistIndex;
-        homeView.classList.remove('active');
-        detailView.classList.add('active');
-        backBtn.hidden = state.navStack.length <= 1;
-        headerTitle.textContent = CATALOG[state.artistIndex].name;
-        renderDetail();
+async function adminLogout() {
+  await db.auth.signOut();
+  updateAdminUI(null);
+  setAdminMessage("You've signed out.");
+}
+
+db.auth.onAuthStateChange((_event, session) => {
+  updateAdminUI(session);
+  updateAccountUI(session);
+});
+
+function populateArtistSelect() {
+  const select = $("uploadArtist");
+  const selected = select.value;
+  select.innerHTML = '<option value="">Choose an artist</option>';
+
+  allArtists.forEach(artist => {
+    const option = document.createElement("option");
+    option.value = artist.id;
+    option.textContent = artist.name;
+    select.appendChild(option);
+  });
+
+  if (selected) select.value = selected;
+}
+
+function normalize(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function imageForArtist(artist) {
+  return artist?.image_url || artist?.cover_url || "";
+}
+
+function imageForSong(song) {
+  return song?.cover_url || "";
+}
+
+function getSongTitle(song) {
+  return String(song.title ?? song.Title ?? "").trim() || "Untitled";
+}
+
+async function makeStorageUrl(path) {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const { data, error } = await db.storage.from(BUCKET).createSignedUrl(path, 3600);
+  if (error) {
+    console.error("Could not create signed URL:", error.message);
+    return "";
+  }
+  return data.signedUrl;
+}
+
+async function uploadFile(file, folder) {
+  const { data: { user }, error: userError } = await db.auth.getUser();
+
+  if (userError || !user || user.id !== ADMIN_UID) {
+    throw new Error("Please sign in with your admin account first.");
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = `${user.id}/${folder}/${crypto.randomUUID()}-${safeName}`;
+
+  const { error } = await db.storage.from(BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: file.type || "application/octet-stream"
+  });
+
+  if (error) throw error;
+  return path;
+}
+
+async function uploadSong() {
+  const button = $("uploadButton");
+  const title = $("songTitle").value.trim();
+  const era = $("songEra").value.trim();
+  const audioFile = $("audioFile").files[0];
+  const coverFile = $("coverFile").files[0];
+  const artistId = $("uploadArtist").value;
+  const newArtistName = $("newArtist").value.trim();
+
+  if (!title) return setAdminMessage("Enter a song title.", true);
+  if (!audioFile) return setAdminMessage("Choose an audio file first.", true);
+
+  const fileName = audioFile.name.toLowerCase();
+  const allowedAudio = /\.(mp3|wav|m4a|aac|flac|ogg)$/i.test(fileName);
+
+  if (!allowedAudio) {
+    return setAdminMessage("Please choose an MP3, WAV, M4A, AAC, FLAC, or OGG audio file.", true);
+  }
+
+  if (!artistId && !newArtistName) {
+    return setAdminMessage("Choose an artist or enter a new artist name.", true);
+  }
+
+  button.disabled = true;
+  button.textContent = "Uploading...";
+  setAdminMessage("Uploading your files. Keep this page open...");
+
+  try {
+    let finalArtistId = artistId;
+
+    if (!finalArtistId && newArtistName) {
+      const existing = allArtists.find(a => normalize(a.name) === normalize(newArtistName));
+
+      if (existing) {
+        finalArtistId = existing.id;
       } else {
-        homeView.classList.add('active');
-        detailView.classList.remove('active');
-        backBtn.hidden = true;
-        headerTitle.textContent = 'Vault Archive';
-        renderStage();
-        renderArtistGrid();
+        const { data: newArtist, error: artistError } = await db
+          .from("artists")
+          .insert({ name: newArtistName })
+          .select()
+          .single();
+
+        if (artistError) throw new Error("Artist could not be created: " + artistError.message);
+
+        finalArtistId = newArtist.id;
       }
     }
 
-    function openArtistDetail(idx, push = true) {
-      state.artistIndex = (idx + CATALOG.length) % CATALOG.length;
-      const entry = { view: 'detail', artistIndex: state.artistIndex };
-      if (push) {
-        state.navStack.push(entry);
-        history.pushState({ depth: state.navStack.length }, '', `#${CATALOG[state.artistIndex].id}`);
+    setAdminMessage("Uploading audio...");
+    const audioPath = await uploadFile(audioFile, "audio");
+
+    let coverPath = null;
+    if (coverFile) {
+      setAdminMessage("Uploading cover art...");
+      coverPath = await uploadFile(coverFile, "covers");
+    }
+
+    setAdminMessage("Saving song information...");
+    const { error: songError } = await db.from("songs").insert({
+      title: title,
+      artist_id: finalArtistId,
+      era: era || "Unsorted Projects",
+      audio_url: audioPath,
+      cover_url: coverPath
+    });
+
+    if (songError) throw new Error("File uploaded, but song information could not be saved: " + songError.message);
+
+    $("songTitle").value = "";
+    $("songEra").value = "";
+    $("audioFile").value = "";
+    $("coverFile").value = "";
+    $("newArtist").value = "";
+
+    setAdminMessage("Upload complete! Your song has been added to the archive.");
+    await loadArchive();
+    populateArtistSelect();
+
+  } catch (error) {
+    console.error(error);
+    setAdminMessage("Upload failed: " + (error.message || error), true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Upload Song";
+  }
+}
+
+function makeCard(image, name, subtitle, callback) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const imgWrap = document.createElement("div");
+  imgWrap.className = "card-img-wrap";
+
+  const img = document.createElement("img");
+  img.src = image || "";
+  img.alt = name;
+  img.onerror = () => { img.style.visibility = "hidden"; };
+  imgWrap.appendChild(img);
+
+  const info = document.createElement("div");
+  info.className = "card-info";
+
+  const title = document.createElement("div");
+  title.className = "card-name";
+  title.textContent = name;
+
+  const sub = document.createElement("div");
+  sub.className = "card-sub";
+  sub.textContent = subtitle || "";
+
+  info.append(title, sub);
+  card.append(imgWrap, info);
+  card.addEventListener("click", callback);
+  return card;
+}
+
+function makeCdCase(image, name, subtitle, callback) {
+  const cdCase = document.createElement("div");
+  cdCase.className = "cd-case";
+
+  const jewel = document.createElement("div");
+  jewel.className = "cd-jewel";
+
+  const disc = document.createElement("div");
+  disc.className = "cd-disc";
+
+  const art = document.createElement("img");
+  art.className = "cd-art";
+  art.src = image || "";
+  art.alt = name;
+  art.onerror = () => { art.style.visibility = "hidden"; };
+
+  jewel.append(disc, art);
+
+  const meta = document.createElement("div");
+  meta.className = "cd-meta";
+
+  const title = document.createElement("div");
+  title.className = "cd-title";
+  title.textContent = name;
+
+  const sub = document.createElement("div");
+  sub.className = "cd-sub";
+  sub.textContent = subtitle || "";
+
+  meta.append(title, sub);
+  cdCase.append(jewel, meta);
+  cdCase.addEventListener("click", callback);
+  return cdCase;
+}
+
+async function loadArchive() {
+  $("homeStatus").textContent = "Loading your archive...";
+
+  try {
+    const [artistsResult, songsResult] = await Promise.all([
+      db.from("artists").select("*").order("name"),
+      db.from("songs").select("*").order("created_at", { ascending: false })
+    ]);
+
+    if (artistsResult.error || songsResult.error) {
+      $("homeStatus").textContent =
+        "Couldn't load the archive: " +
+        (artistsResult.error?.message || songsResult.error?.message);
+      return;
+    }
+
+    allArtists = artistsResult.data || [];
+    allSongs = songsResult.data || [];
+
+    const sessionResult = await db.auth.getSession();
+    const isAdmin = sessionResult.data.session?.user?.id === ADMIN_UID;
+
+    if (isAdmin) {
+      allSongs = await Promise.all(allSongs.map(async song => ({
+        ...song,
+        audio_url: await makeStorageUrl(song.audio_url),
+        cover_url: await makeStorageUrl(song.cover_url)
+      })));
+    }
+
+    renderArtists(allArtists);
+    $("homeStatus").textContent = `${allArtists.length} artists · ${allSongs.length} songs`;
+    populateArtistSelect();
+
+  } catch (err) {
+    $("homeStatus").textContent = "Load failed: " + (err?.message || err);
+  }
+}
+
+function renderArtists(artists) {
+  const grid = $("artistGrid");
+  grid.innerHTML = "";
+
+  if (!artists.length) {
+    grid.innerHTML = '<div class="empty">No artists added yet.</div>';
+    return;
+  }
+
+  artists.forEach(artist => {
+    const count = allSongs.filter(song => song.artist_id === artist.id).length;
+    grid.appendChild(makeCard(
+      imageForArtist(artist),
+      artist.name,
+      `${count} ${count === 1 ? "song" : "songs"}`,
+      () => openArtist(artist)
+    ));
+  });
+}
+
+function openArtist(artist) {
+  currentArtist = artist;
+  const songs = allSongs.filter(song => song.artist_id === artist.id);
+
+  $("artistName").textContent = artist.name;
+  $("artistImage").src = imageForArtist(artist);
+  $("artistCount").textContent = `${songs.length} unreleased ${songs.length === 1 ? "song" : "songs"}`;
+
+  const projects = new Map();
+  songs.forEach(song => {
+    const era = String(song.era || "Unsorted Projects").trim();
+    if (!projects.has(era)) projects.set(era, []);
+    projects.get(era).push(song);
+  });
+
+  const rack = $("projectRack");
+  rack.innerHTML = "";
+
+  if (!projects.size) rack.innerHTML = '<div class="empty">No projects added yet.</div>';
+
+  projects.forEach((tracks, name) => {
+    const cover = tracks.find(t => t.cover_url)?.cover_url || imageForArtist(artist);
+    rack.appendChild(makeCdCase(
+      cover, name, `${tracks.length} ${tracks.length === 1 ? "song" : "songs"}`,
+      () => openProject(name, tracks)
+    ));
+  });
+
+  showView("artistPage");
+}
+
+function openProject(name, tracks) {
+  currentProjectName = name;
+  currentTracks = tracks;
+
+  $("projectName").textContent = name;
+  $("projectArtist").textContent = currentArtist?.name || "";
+  $("projectCount").textContent = `${tracks.length} ${tracks.length === 1 ? "song" : "songs"}`;
+
+  const cover = tracks.find(t => t.cover_url)?.cover_url || imageForArtist(currentArtist);
+  currentProjectCover = cover || "";
+  $("projectImage").src = currentProjectCover;
+
+  renderTrackList(currentProjectCover);
+  renderQueueDrawer();
+  showView("projectPage");
+}
+
+function renderTrackList(cover) {
+  const list = $("trackList");
+  list.innerHTML = "";
+
+  currentTracks.forEach((song, index) => {
+    const isPlaying = currentSongId !== null && song.id === currentSongId;
+    const row = document.createElement("div");
+    row.className = "track" + (isPlaying ? " playing" : "");
+    row.addEventListener("click", () => {
+      if (isPlaying) togglePlay();
+      else playSong(song, index, cover);
+    });
+
+    const num = document.createElement("div");
+    num.className = "track-num";
+    num.textContent = isPlaying && !audio.paused ? "Ⅱ" : index + 1;
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = getSongTitle(song);
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = currentArtist?.name || "";
+
+    info.append(title, sub);
+    row.append(num, info);
+    list.appendChild(row);
+  });
+}
+
+function playFirst() {
+  if (currentTracks.length) playSong(currentTracks[0], 0, currentProjectCover);
+}
+
+function clearTransitionTimers() {
+  clearInterval(fadeTimer);
+  clearTimeout(cutTimeout);
+  fadeTimer = null;
+  cutTimeout = null;
+  autoTransitionTriggered = false;
+  $("cutOverlay").classList.remove("active");
+  $("playerCover").classList.remove("fading");
+}
+
+function toggleTransition() {
+  transitionEnabled = !transitionEnabled;
+  document.querySelectorAll(".transition-btn").forEach(btn => btn.classList.toggle("active", transitionEnabled));
+  document.querySelectorAll(".transition-label").forEach(el => {
+    el.textContent = transitionEnabled ? "Transition: On" : "Transition: Off";
+  });
+  if (!transitionEnabled) {
+    clearTransitionTimers();
+    audio.volume = 1;
+  }
+}
+
+function syncPlayerMetadata(title, artist, cover) {
+  $("playerCover").src = cover || "";
+  $("playerTitle").textContent = title;
+  $("playerArtist").textContent = artist;
+  $("sheetCover").src = cover || "";
+  $("sheetTitle").textContent = title;
+  $("sheetArtist").textContent = artist;
+  $("sheetBackdrop").style.backgroundImage = cover ? `url("${cover.replace(/"/g, "%22")}")` : "none";
+}
+
+function playSong(song, index, fallbackCover) {
+  if (!song.audio_url) {
+    alert("Audio isn't available. Sign in as the archive admin to play private audio files.");
+    return;
+  }
+
+  const wasAlreadyPlaying = currentSongId !== null;
+  clearTransitionTimers();
+
+  currentSongId = song.id;
+  currentIndex = index;
+
+  const cover = imageForSong(song) || fallbackCover || currentProjectCover || imageForArtist(currentArtist);
+  syncPlayerMetadata(getSongTitle(song), currentArtist?.name || "", cover);
+  $("playerBar").classList.add("visible");
+
+  if (transitionEnabled && wasAlreadyPlaying) {
+    $("cutOverlay").classList.add("active");
+    cutTimeout = setTimeout(() => $("cutOverlay").classList.remove("active"), 320);
+  }
+
+  audio.src = song.audio_url;
+  audio.volume = transitionEnabled ? .15 : 1;
+  audio.play().catch(() => {
+    audio.volume = 1;
+    clearTransitionTimers();
+  });
+
+  if (transitionEnabled) {
+    fadeTimer = setInterval(() => {
+      audio.volume = Math.min(1, +(audio.volume + .1).toFixed(2));
+      if (audio.volume >= 1) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
       }
-      applyNavEntry(entry);
-    }
+    }, 100);
+  }
 
-    function goBack() {
-      if (state.navStack.length > 1) {
-        state.navStack.pop();
-        applyNavEntry(state.navStack[state.navStack.length - 1]);
-      } else {
-        applyNavEntry({ view: 'home', artistIndex: state.artistIndex });
+  updatePlayUI();
+}
+
+function togglePlay() {
+  if (!audio.src) return;
+  if (audio.paused) audio.play().catch(() => {});
+  else audio.pause();
+}
+
+function nextSong() {
+  if (!currentTracks.length) return;
+  const next = (currentIndex + 1) % currentTracks.length;
+  playSong(currentTracks[next], next, currentProjectCover);
+}
+
+function prevSong() {
+  if (!currentTracks.length) return;
+  const prev = (currentIndex - 1 + currentTracks.length) % currentTracks.length;
+  playSong(currentTracks[prev], prev, currentProjectCover);
+}
+
+function updatePlayUI() {
+  const paused = audio.paused;
+  document.querySelectorAll(".play-icon").forEach(svg => {
+    svg.innerHTML = `<path d="${paused ? PLAY_PATH : PAUSE_PATH}"/>`;
+  });
+  $("nowPlayingSheet").classList.toggle("playing-audio", !paused && Boolean(audio.src));
+  if ($("projectPage").classList.contains("active")) renderTrackList(currentProjectCover);
+  if ($("queueDrawer").classList.contains("open")) renderQueueDrawer();
+}
+
+audio.addEventListener("play", updatePlayUI);
+audio.addEventListener("pause", updatePlayUI);
+audio.addEventListener("error", () => {
+  audio.volume = 1;
+  clearTransitionTimers();
+});
+audio.addEventListener("ended", () => {
+  audio.volume = 1;
+  clearTransitionTimers();
+  nextSong();
+});
+
+audio.addEventListener("timeupdate", () => {
+  if (!isFinite(audio.duration) || audio.duration === 0) return;
+
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.querySelectorAll(".progress-bar").forEach(bar => bar.value = pct);
+  document.querySelectorAll(".cur-time").forEach(el => el.textContent = formatTime(audio.currentTime));
+  document.querySelectorAll(".dur-time").forEach(el => el.textContent = formatTime(audio.duration));
+
+  if (transitionEnabled && !autoTransitionTriggered && audio.duration - audio.currentTime <= 3.5) {
+    autoTransitionTriggered = true;
+    $("cutOverlay").classList.add("active");
+    fadeTimer = setInterval(() => {
+      audio.volume = Math.max(0, +(audio.volume - .08).toFixed(2));
+      if (audio.volume <= .05) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        nextSong();
       }
-    }
+    }, 120);
+  }
+});
 
-    function toggleFavorite(trackId) {
-      const i = state.favorites.indexOf(trackId);
-      if (i >= 0) state.favorites.splice(i, 1);
-      else state.favorites.push(trackId);
-      saveState();
-      updateSheetFavLabel();
-    }
+document.querySelectorAll(".progress-bar").forEach(bar => {
+  bar.addEventListener("input", e => {
+    if (!isFinite(audio.duration)) return;
+    audio.currentTime = (e.target.value / 100) * audio.duration;
+  });
+});
 
-    function updateSheetFavLabel() {
-      const artist = CATALOG[state.playingArtistIndex];
-      const track = artist?.tracks[state.playingTrackIndex];
-      const btn = document.getElementById('sheetFavBtn');
-      if (!track) return;
-      btn.textContent = state.favorites.includes(track.id) ? '♥ Saved' : '♡ Save';
-    }
+function openNowPlaying() {
+  if (currentSongId === null && !audio.src) return;
+  renderQueueDrawer();
+  $("nowPlayingSheet").classList.add("open");
+  $("nowPlayingSheet").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
 
-    function playTrack(artistIdx, trackIdx) {
-      const artist = CATALOG[artistIdx];
-      const len = artist.tracks.length;
-      const wrapped = ((trackIdx % len) + len) % len;
-      const track = artist.tracks[wrapped];
+function closeNowPlaying() {
+  $("nowPlayingSheet").classList.remove("open");
+  $("nowPlayingSheet").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
 
-      state.playingArtistIndex = artistIdx;
-      state.playingTrackIndex = wrapped;
-      state.hasTrack = true;
+function jumpToCurrentProject() {
+  closeNowPlaying();
+  if (currentArtist && currentProjectName && currentTracks.length) {
+    openProject(currentProjectName, currentTracks);
+  }
+}
 
-      state.recentIds = [track.id, ...state.recentIds.filter(id => id !== track.id)].slice(0, 30);
-      saveState();
+function toggleQueueDrawer() {
+  const drawer = $("queueDrawer");
+  const opening = !drawer.classList.contains("open");
+  drawer.classList.toggle("open", opening);
+  $("queueToggleBtn").classList.toggle("active", opening);
+  if (opening) renderQueueDrawer();
+}
 
-      audio.src = track.url;
-      audio.play().catch(() => {});
+function renderQueueDrawer() {
+  const list = $("queueList");
+  $("queueHeader").textContent = currentProjectName ? `Up Next · ${currentProjectName}` : "Up Next";
+  list.innerHTML = "";
 
-      const art = track.artwork || artist.artwork || './assets/logo.png';
-      document.getElementById('miniArt').src = art;
-      document.getElementById('miniTitle').textContent = track.title;
-      document.getElementById('miniArtist').textContent = artist.name;
-      document.getElementById('sheetArt').src = art;
-      document.getElementById('sheetTitle').textContent = track.title;
-      document.getElementById('sheetArtist').textContent = artist.name;
+  if (!currentTracks.length) {
+    list.innerHTML = '<div class="queue-item"><div class="queue-name">No tracks in queue</div></div>';
+    return;
+  }
 
-      updateSheetFavLabel();
-      syncMediaSession(artist, track);
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    }
+  currentTracks.forEach((song, index) => {
+    const isActive = song.id === currentSongId;
+    const row = document.createElement("div");
+    row.className = "queue-item" + (isActive ? " active" : "");
+    row.addEventListener("click", () => playSong(song, index, currentProjectCover));
 
-    function stepTrack(delta) {
-      if (!state.hasTrack) return;
-      const artist = CATALOG[state.playingArtistIndex];
-      if (state.shuffle && artist.tracks.length > 1) {
-        let next = Math.floor(Math.random() * artist.tracks.length);
-        if (next === state.playingTrackIndex) next = (next + 1) % artist.tracks.length;
-        playTrack(state.playingArtistIndex, next);
-      } else {
-        playTrack(state.playingArtistIndex, state.playingTrackIndex + delta);
-      }
-    }
+    const idx = document.createElement("div");
+    idx.className = "queue-idx";
+    idx.textContent = isActive && !audio.paused ? "Ⅱ" : index + 1;
 
-    function formatTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
-    }
+    const name = document.createElement("div");
+    name.className = "queue-name";
+    name.textContent = getSongTitle(song);
 
-    // Stage swipe gesture
-    const stage = document.getElementById('artistStage');
-    const stageTrack = document.getElementById('stageTrack');
-    let stageStartX = 0;
-    let stageDeltaX = 0;
-    let stageDragging = false;
+    row.append(idx, name);
+    list.appendChild(row);
+  });
+}
 
-    stage.addEventListener('touchstart', (e) => {
-      stageStartX = e.touches[0].clientX;
-      stageDeltaX = 0;
-      stageDragging = true;
-      stageTrack.classList.add('dragging');
-    }, { passive: true });
+$("nowPlayingSheet").addEventListener("touchstart", e => {
+  sheetTouchStartY = e.touches[0].clientY;
+}, { passive: true });
 
-    stage.addEventListener('touchmove', (e) => {
-      if (!stageDragging) return;
-      stageDeltaX = e.touches[0].clientX - stageStartX;
-      const pct = -(state.artistIndex * 100) + (stageDeltaX / stage.clientWidth) * 100;
-      stageTrack.style.transform = `translate3d(${pct}%, 0, 0)`;
-    }, { passive: true });
+$("nowPlayingSheet").addEventListener("touchend", e => {
+  if (e.changedTouches[0].clientY - sheetTouchStartY > 90) closeNowPlaying();
+}, { passive: true });
 
-    stage.addEventListener('touchend', () => {
-      if (!stageDragging) return;
-      stageDragging = false;
-      stageTrack.classList.remove('dragging');
-      if (Math.abs(stageDeltaX) > 65) {
-        setStageIndex(state.artistIndex + (stageDeltaX < 0 ? 1 : -1));
-      } else {
-        renderStage();
-      }
-    });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeNowPlaying();
+});
 
-    // Edge swipe right to go back from artist detail
-    let docStartX = 0;
-    let docStartY = 0;
-    document.addEventListener('touchstart', (e) => {
-      docStartX = e.touches[0].clientX;
-      docStartY = e.touches[0].clientY;
-    }, { passive: true });
+function goHome() { showView("home"); }
+function backToArtist() { if (currentArtist) openArtist(currentArtist); }
 
-    document.addEventListener('touchend', (e) => {
-      const t = e.changedTouches[0];
-      const dx = t.clientX - docStartX;
-      const dy = t.clientY - docStartY;
-      if (docStartX < 48 && dx > 90 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if (document.getElementById('nowPlayingSheet').classList.contains('open')) {
-          document.getElementById('nowPlayingSheet').classList.remove('open');
-        } else if (document.getElementById('detailView').classList.contains('active')) {
-          goBack();
-        }
-      }
-    }, { passive: true });
+$("search").addEventListener("input", event => {
+  const query = normalize(event.target.value);
 
-    // Controls
-    document.getElementById('backBtn').addEventListener('click', goBack);
-    document.getElementById('prevArtistBtn').addEventListener('click', () => openArtistDetail(state.artistIndex - 1, false));
-    document.getElementById('nextArtistBtn').addEventListener('click', () => openArtistDetail(state.artistIndex + 1, false));
-    document.getElementById('playAllBtn').addEventListener('click', () => playTrack(state.artistIndex, 0));
-    document.getElementById('shuffleAllBtn').addEventListener('click', () => {
-      state.shuffle = true;
-      document.getElementById('shuffleBtn').classList.add('toggled');
-      playTrack(state.artistIndex, Math.floor(Math.random() * CATALOG[state.artistIndex].tracks.length));
-    });
+  if (!query) {
+    renderArtists(allArtists);
+    return;
+  }
 
-    const togglePlay = () => {
-      if (!state.hasTrack) {
-        playTrack(state.artistIndex, 0);
-        return;
-      }
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
-    };
+  const matchingArtists = allArtists.filter(artist => normalize(artist.name).includes(query));
+  const matchingSongs = allSongs.filter(song =>
+    normalize(getSongTitle(song)).includes(query) ||
+    normalize(song.era).includes(query)
+  );
 
-    document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
-    document.getElementById('sheetPlayBtn').addEventListener('click', togglePlay);
-    document.getElementById('miniPrevBtn').addEventListener('click', () => stepTrack(-1));
-    document.getElementById('sheetPrevBtn').addEventListener('click', () => stepTrack(-1));
-    document.getElementById('miniNextBtn').addEventListener('click', () => stepTrack(1));
-    document.getElementById('sheetNextBtn').addEventListener('click', () => stepTrack(1));
+  const artistIds = new Set(matchingSongs.map(song => song.artist_id));
+  const results = matchingArtists.filter(a => !artistIds.has(a.id));
 
-    const openSheet = () => document.getElementById('nowPlayingSheet').classList.add('open');
-    const closeSheet = () => document.getElementById('nowPlayingSheet').classList.remove('open');
-    document.getElementById('miniMeta').addEventListener('click', openSheet);
-    document.getElementById('miniArt').addEventListener('click', openSheet);
-    document.getElementById('queueToggleBtn').addEventListener('click', openSheet);
-    document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+  matchingSongs.forEach(song => {
+    const artist = allArtists.find(a => a.id === song.artist_id);
+    if (artist && !results.some(a => a.id === artist.id)) results.push(artist);
+  });
 
-    document.getElementById('sheetFavBtn').addEventListener('click', () => {
-      const track = CATALOG[state.playingArtistIndex]?.tracks[state.playingTrackIndex];
-      if (!track) return;
-      toggleFavorite(track.id);
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
+  renderArtists(results);
+});
 
-    document.getElementById('shuffleBtn').addEventListener('click', (e) => {
-      state.shuffle = !state.shuffle;
-      e.currentTarget.classList.toggle('toggled', state.shuffle);
-    });
-
-    document.getElementById('repeatBtn').addEventListener('click', (e) => {
-      state.repeat = !state.repeat;
-      audio.loop = state.repeat;
-      e.currentTarget.classList.toggle('toggled', state.repeat);
-    });
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      state.search = e.target.value;
-      renderArtistGrid();
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
-
-    document.querySelectorAll('.pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        state.filter = pill.dataset.filter;
-        renderArtistGrid();
-      });
-    });
-
-    const scrubber = document.getElementById('scrubber');
-    scrubber.addEventListener('input', () => {
-      if (!Number.isFinite(audio.duration)) return;
-      audio.currentTime = (Number(scrubber.value) / 100) * audio.duration;
-    });
-
-    audio.addEventListener('timeupdate', () => {
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      const pct = (audio.currentTime / audio.duration) * 100;
-      document.getElementById('miniProgressFill').style.width = `${pct}%`;
-      scrubber.value = String(pct);
-      document.getElementById('currentTimeLabel').textContent = formatTime(audio.currentTime);
-      document.getElementById('durationLabel').textContent = formatTime(audio.duration);
-    });
-
-    audio.addEventListener('play', () => {
-      document.getElementById('miniPlayBtn').textContent = '⏸';
-      document.getElementById('sheetPlayBtn').textContent = '⏸';
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
-
-    audio.addEventListener('pause', () => {
-      document.getElementById('miniPlayBtn').textContent = '▶';
-      document.getElementById('sheetPlayBtn').textContent = '▶';
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
-
-    audio.addEventListener('ended', () => {
-      if (!state.repeat) stepTrack(1);
-    });
-
-    window.addEventListener('popstate', goBack);
-
-    renderStage();
-    renderArtistGrid();
-    history.replaceState({ depth: 1 }, '', window.location.pathname);
-  </script>
+checkAdminSession().then(loadArchive);
+</script>
 </body>
 </html>
