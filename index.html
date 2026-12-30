@@ -1,511 +1,1158 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UNRELEASED ARCHIVE</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root {
-  --bg:#090810; --panel:#12101d; --panel2:#191627;
-  --purple:#9a78ff; --blue:#9bdcff; --text:#f5f2ff;
-  --muted:#9993aa; --line:rgba(190,170,255,.15);
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -15%,#282044 0%,#100d19 42%,var(--bg) 78%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,8,16,.88);backdrop-filter:blur(18px);z-index:10}
-.brand{font-weight:900;letter-spacing:2px;font-size:14px}.brand span{color:var(--blue)}
-.header-actions{display:flex;gap:9px;align-items:center}
-.btn{border:1px solid var(--line);background:#1b1728;color:var(--text);border-radius:11px;padding:10px 14px;font-size:12px;font-weight:700}
-.btn.primary{background:linear-gradient(120deg,#8060e9,#5c9bc9);border:0;color:white}
-.btn:hover{filter:brightness(1.18)}
-main{max-width:1150px;margin:auto;padding:30px 5% 150px}
-.view{display:none}.view.active{display:block}
-.hero{padding:40px 0 28px}
-.eyebrow{color:var(--blue);font-size:10px;letter-spacing:3px;font-weight:800}
-h1{font-size:clamp(30px,6vw,55px);line-height:1.04;margin:12px 0}
-.sub{color:var(--muted);font-size:14px;line-height:1.6}
-.search-wrap{display:flex;gap:10px;margin:22px 0 28px}
-input,select,textarea{background:#171423;border:1px solid var(--line);color:white;border-radius:11px;padding:13px;outline:none;width:100%}
-input:focus,select:focus,textarea:focus{border-color:var(--purple)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:17px}
-.artist-card{border:1px solid var(--line);background:linear-gradient(145deg,#1b1728,#100e18);border-radius:17px;overflow:hidden;cursor:pointer;transition:.2s}
-.artist-card:hover{transform:translateY(-4px);border-color:#8b70d8}
-.artist-art{width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(135deg,#30274b,#141323)}
-.artist-info{padding:13px}.artist-info strong{display:block;font-size:14px}.artist-info small{color:var(--muted)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}
-.section-head h2{font-size:18px;margin:0}
-.artist-hero{display:flex;gap:23px;align-items:end;margin:20px 0 32px}
-.artist-hero img{width:155px;height:155px;border-radius:17px;object-fit:cover;background:#211b34}
-.artist-hero h1{font-size:clamp(28px,5vw,43px);margin:8px 0}
-.rack{display:flex;gap:17px;overflow-x:auto;padding:5px 2px 20px;scroll-snap-type:x mandatory}
-.rack::-webkit-scrollbar{height:5px}.rack::-webkit-scrollbar-thumb{background:#45365e;border-radius:9px}
-.project-card{flex:0 0 165px;scroll-snap-align:start;cursor:pointer}
-.project-cover{width:165px;height:165px;object-fit:cover;border-radius:12px;background:linear-gradient(140deg,#33264c,#141222);border:1px solid var(--line)}
-.project-card strong{display:block;font-size:13px;margin-top:9px}
-.project-card small{color:var(--muted)}
-.track-list{display:flex;flex-direction:column;gap:7px}
-.track{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid transparent;background:#13111e;border-radius:12px}
-.track:hover{border-color:var(--line)}
-.track-num{color:var(--muted);width:20px;font-size:12px}
-.track-title{flex:1;min-width:0}.track-title strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.track-title small{color:var(--muted);font-size:11px}
-.track button{background:none;border:0;color:var(--blue);font-size:17px}
-.panel{background:linear-gradient(145deg,#191526,#100e18);border:1px solid var(--line);border-radius:17px;padding:20px;margin:18px 0}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.form-grid .wide{grid-column:1/-1}
-label{display:block;color:var(--muted);font-size:11px;margin:0 0 7px}
-#player{position:fixed;bottom:0;left:0;right:0;background:rgba(15,13,23,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:12px 5%;z-index:20}
-.player-inner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:15px}
-.player-cover{width:43px;height:43px;border-radius:8px;object-fit:cover;background:#28203b}
-.now{min-width:0;flex:1}.now strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now small{color:var(--muted);font-size:10px}
-.player-controls{display:flex;align-items:center;gap:12px}
-.player-controls button{background:none;border:0;color:white;font-size:19px}
-#seek{width:100%;padding:0;accent-color:var(--purple)}
-.player-progress{max-width:1100px;margin:7px auto 0;display:flex;gap:9px;align-items:center;color:var(--muted);font-size:10px}
-.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
-.modal.show{display:flex}
-.modal-box{width:min(440px,100%);background:#151220;border:1px solid var(--line);border-radius:18px;padding:23px;max-height:90vh;overflow:auto}
-.modal-box h2{margin-top:0}
-.toast{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#242037;border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:80;display:none;font-size:12px}
-footer{text-align:center;color:#686176;font-size:10px;padding:30px}
-@media(max-width:600px){
- header{padding:0 4%;height:62px}.brand{font-size:11px}.header-actions{gap:5px}.header-actions .btn{padding:9px;font-size:10px}
- main{padding:20px 4% 150px}.artist-hero{align-items:center;gap:14px}.artist-hero img{width:105px;height:105px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
- .form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}
- .player-inner{gap:9px}.player-controls{gap:7px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Vault Archive — Artist Player</title>
+  <style>
+    :root {
+      --bg: #09090d;
+      --surface: #121219;
+      --surface-2: #1b1b25;
+      --surface-3: #252533;
+      --text: #f6f6fa;
+      --muted: #9b9bae;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.09);
+      --danger: #ff5c77;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      min-height: 100dvh;
+      overscroll-behavior-x: none;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(9, 9, 13, 0.86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 72px;
+    }
+
+    .header-right {
+      justify-content: flex-end;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+      background: var(--surface-3);
+    }
+
+    .icon-btn[hidden] {
+      display: none;
+    }
+
+    .app-main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 16px 132px;
+    }
+
+    .search-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .pill-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Artist swipe stage */
+    .stage-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 16px;
+      touch-action: pan-y;
+    }
+
+    .stage-track {
+      display: flex;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .stage-track.dragging {
+      transition: none;
+    }
+
+    .stage-slide {
+      flex: 0 0 100%;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .stage-art {
+      width: 112px;
+      height: 112px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .stage-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stage-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .stage-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 0 14px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      width: 20px;
+      background: var(--text);
+    }
+
+    .artist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .artist-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .artist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .artist-card:active {
+      transform: scale(0.98);
+    }
+
+    .artist-card.selected {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .artist-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .artist-card-name {
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 9px;
+    }
+
+    .artist-card-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .detail-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .detail-banner img {
+      width: 86px;
+      height: 86px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      flex: 0 0 86px;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .track-item.active {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .track-idx {
+      width: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-name {
+      font-weight: 650;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      font-size: 17px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Mini player */
+    .mini-player {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 50;
+      max-width: 796px;
+      margin: 0 auto;
+      border-radius: 20px;
+      background: rgba(22, 22, 31, 0.94);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .mini-progress-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      width: 100%;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+      transition: width 0.2s linear;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+    }
+
+    .mini-art {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: var(--surface-3);
+      cursor: pointer;
+      flex: 0 0 48px;
+    }
+
+    .mini-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .mini-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-artist {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Fullscreen Now Playing sheet */
+    .now-playing-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: linear-gradient(180deg, #1d1d2a 0%, #09090d 62%);
+      padding: calc(18px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .now-playing-sheet.open {
+      display: flex;
+    }
+
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-art {
+      width: min(340px, 78vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      object-fit: cover;
+      margin: 20px auto;
+      display: block;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .scrubber {
+      width: 100%;
+      accent-color: var(--text);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .sheet-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .sheet-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .sheet-btn.big {
+      width: 68px;
+      height: 68px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 22px;
+    }
+
+    .sheet-btn.toggled {
+      border-color: var(--text);
+      background: var(--accent-soft);
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand">UNRELEASED <span>ARCHIVE</span></div>
-  <div class="header-actions">
-    <button class="btn" onclick="showHome()">HOME</button>
-    <button class="btn" onclick="openAccount()">ACCOUNT</button>
-    <button class="btn primary" onclick="openPremium()">PREMIUM</button>
-  </div>
-</header>
-
-<main>
-  <section id="homeView" class="view active">
-    <div class="hero">
-      <div class="eyebrow">THE MUSIC VAULT</div>
-      <h1>UNRELEASED<br><span style="color:var(--blue)">ARCHIVE.</span></h1>
-      <p class="sub">Explore projects, eras, and tracks that never made the official release.</p>
+  <header class="app-header">
+    <div class="header-left">
+      <button id="backBtn" class="icon-btn" hidden>← Back</button>
     </div>
+    <div id="headerTitle" class="brand">Vault Archive</div>
+    <div class="header-right">
+      <button id="queueToggleBtn" class="icon-btn">Now Playing</button>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
     <div class="search-wrap">
-      <input id="searchInput" placeholder="Search artists, projects, or songs..." oninput="renderHome()">
+      <input id="searchInput" class="search-input" type="search" placeholder="Search artists or unreleased tracks..." />
     </div>
-    <div class="section-head"><h2>Artists</h2><span id="artistCount" class="sub"></span></div>
-    <div id="artistGrid" class="grid"><div class="empty">Loading your archive...</div></div>
-  </section>
 
-  <section id="artistView" class="view">
-    <button class="btn" onclick="showHome()">← All artists</button>
-    <div id="artistHero"></div>
-    <div class="section-head"><h2>Projects & Eras</h2></div>
-    <div id="projectRack" class="rack"></div>
-    <div class="section-head"><h2>All tracks</h2></div>
-    <div id="artistTracks" class="track-list"></div>
-  </section>
+    <div class="pill-row" id="filterPills">
+      <button class="pill active" data-filter="all">All Artists</button>
+      <button class="pill" data-filter="favorites">Favorites</button>
+      <button class="pill" data-filter="recent">Recently Played</button>
+    </div>
 
-  <section id="projectView" class="view">
-    <button class="btn" onclick="backToArtist()">← Back to artist</button>
-    <div id="projectHero" class="artist-hero"></div>
-    <div class="section-head"><h2>Tracklist</h2><span id="projectTrackCount" class="sub"></span></div>
-    <div id="projectTracks" class="track-list"></div>
-  </section>
-
-  <section id="favoritesView" class="view">
-    <button class="btn" onclick="showHome()">← Home</button>
-    <div class="hero"><div class="eyebrow">YOUR COLLECTION</div><h1>Favorites</h1></div>
-    <div id="favoriteTracks" class="track-list"></div>
-  </section>
-
-  <section id="adminView" class="view">
-    <button class="btn" onclick="showHome()">← Home</button>
-    <div class="hero"><div class="eyebrow">ARCHIVE MANAGEMENT</div><h1>Admin upload</h1></div>
-    <div class="panel">
-      <h2>Add an artist</h2>
-      <div class="form-grid">
-        <div class="wide"><label>Artist name</label><input id="newArtistName" placeholder="Artist name"></div>
-        <div class="wide"><label>Artist image (optional)</label><input id="newArtistImage" type="file" accept="image/*"></div>
+    <!-- Home / Artists View -->
+    <section id="homeView" class="view active">
+      <div class="stage-wrap" id="artistStage">
+        <div class="stage-track" id="stageTrack"></div>
       </div>
-      <button class="btn primary" style="margin-top:13px" onclick="createArtist()">Create artist</button>
-    </div>
-    <div class="panel">
-      <h2>Upload tracks</h2>
-      <div class="form-grid">
-        <div class="wide"><label>Artist</label><select id="uploadArtist"></select></div>
-        <div class="wide"><label>Project / era name</label><input id="uploadEra" placeholder="Project or era"></div>
-        <div class="wide"><label>Project cover image (optional)</label><input id="uploadCover" type="file" accept="image/*"></div>
-        <div class="wide"><label>Audio files (you can select multiple)</label><input id="uploadAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac" multiple></div>
+      <div class="dots" id="stageDots"></div>
+      <div class="artist-grid" id="artistGrid"></div>
+    </section>
+
+    <!-- Artist Detail View -->
+    <section id="detailView" class="view">
+      <div class="detail-banner">
+        <img id="detailArt" src="./assets/logo.png" alt="" />
+        <div style="flex:1;min-width:0;">
+          <div class="stage-kicker">Artist Catalog</div>
+          <h2 id="detailName" style="margin:2px 0;font-size:22px;"></h2>
+          <div id="detailMeta" class="stage-sub"></div>
+          <div class="detail-actions">
+            <button id="playAllBtn" class="icon-btn">▶ Play All</button>
+            <button id="shuffleAllBtn" class="icon-btn">🔀 Shuffle</button>
+            <button id="prevArtistBtn" class="icon-btn">‹ Prev Artist</button>
+            <button id="nextArtistBtn" class="icon-btn">Next Artist ›</button>
+          </div>
+        </div>
       </div>
-      <p class="sub">Track titles are taken from the filenames. Files are uploaded to your existing archive-audio bucket.</p>
-      <button class="btn primary" onclick="uploadTracks()">Upload tracks</button>
-      <p id="uploadStatus" class="sub"></p>
+      <div id="trackList" class="track-list"></div>
+    </section>
+  </main>
+
+  <!-- Persistent Mini Player -->
+  <div class="mini-player">
+    <div class="mini-progress-bar">
+      <div id="miniProgressFill" class="mini-progress-fill"></div>
     </div>
-  </section>
-</main>
-
-<footer>UNRELEASED ARCHIVE · A HOME FOR THE MUSIC</footer>
-
-<div id="player">
-  <div class="player-inner">
-    <img id="playerCover" class="player-cover" alt="">
-    <div class="now"><strong id="playerTitle">Nothing playing</strong><small id="playerArtist">Choose a track to begin</small></div>
-    <div class="player-controls">
-      <button onclick="previousTrack()">⏮</button>
-      <button id="playButton" onclick="togglePlay()">▶</button>
-      <button onclick="nextTrack()">⏭</button>
-    </div>
-  </div>
-  <div class="player-progress">
-    <span id="currentTime">0:00</span>
-    <input id="seek" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)">
-    <span id="duration">0:00</span>
-  </div>
-</div>
-
-<div id="accountModal" class="modal">
-  <div class="modal-box">
-    <button class="btn" style="float:right" onclick="closeModal('accountModal')">✕</button>
-    <h2>Your account</h2>
-    <div id="accountStatus" class="sub">Sign in or create an account.</div>
-    <div id="authFields">
-      <label>Email</label><input id="authEmail" type="email" placeholder="Email">
-      <label style="margin-top:12px">Password</label><input id="authPassword" type="password" placeholder="Password">
-      <div style="display:flex;gap:9px;margin-top:15px">
-        <button class="btn primary" onclick="signIn()">Sign in</button>
-        <button class="btn" onclick="signUp()">Create account</button>
+    <div class="mini-row">
+      <img id="miniArt" class="mini-art" src="./assets/logo.png" alt="Cover" />
+      <div id="miniMeta" class="mini-info">
+        <div id="miniTitle" class="mini-title">Nothing playing</div>
+        <div id="miniArtist" class="mini-artist">Tap any track to start</div>
+      </div>
+      <div class="mini-controls">
+        <button id="miniPrevBtn" class="ctrl-btn" aria-label="Previous">⏮</button>
+        <button id="miniPlayBtn" class="ctrl-btn primary" aria-label="Play or pause">▶</button>
+        <button id="miniNextBtn" class="ctrl-btn" aria-label="Next">⏭</button>
       </div>
     </div>
-    <div id="signedInActions" style="display:none;margin-top:15px">
-      <button class="btn" onclick="signOut()">Sign out</button>
-      <button class="btn" onclick="showFavorites()">Favorites</button>
-      <button class="btn" id="adminButton" style="display:none" onclick="showAdmin()">Admin uploads</button>
+  </div>
+
+  <!-- Fullscreen Now Playing Sheet -->
+  <section id="nowPlayingSheet" class="now-playing-sheet" aria-hidden="true">
+    <div class="sheet-top">
+      <button id="closeSheetBtn" class="icon-btn">⌄ Close</button>
+      <span class="stage-kicker">Control Center Synced</span>
+      <button id="sheetFavBtn" class="icon-btn">♡ Save</button>
     </div>
-    <p id="membershipStatus" class="sub"></p>
-  </div>
-</div>
 
-<div id="premiumModal" class="modal">
-  <div class="modal-box">
-    <button class="btn" style="float:right" onclick="closeModal('premiumModal')">✕</button>
-    <div class="eyebrow">UNLOCK THE ARCHIVE</div>
-    <h2>Archive Premium</h2>
-    <p class="sub">Support the archive and access the Premium membership.</p>
-    <button class="btn primary" style="width:100%" onclick="startCheckout()">Get Premium</button>
-    <p class="sub" id="premiumMessage"></p>
-  </div>
-</div>
-<div id="toast" class="toast"></div>
+    <div>
+      <img id="sheetArt" class="sheet-art" src="./assets/logo.png" alt="Artwork" />
+      <div style="text-align:center;">
+        <h2 id="sheetTitle" style="margin:0;font-size:24px;">No Track Selected</h2>
+        <div id="sheetArtist" style="color:var(--muted);margin-top:4px;font-size:15px;">—</div>
+      </div>
+    </div>
 
-<script>
-const SUPABASE_URL = "https://kcyctitmgmaycxbncrik.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Lr0Qkj893qm2CuOS3W6_Kw_BQ8F9kxC";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    <div>
+      <input id="scrubber" class="scrubber" type="range" min="0" max="100" value="0" step="0.1" />
+      <div class="time-row">
+        <span id="currentTimeLabel">0:00</span>
+        <span id="durationLabel">0:00</span>
+      </div>
 
-let allArtists = [];
-let allSongs = [];
-let currentArtist = null;
-let currentProjectName = null;
-let currentTracks = [];
-let queue = [];
-let queueIndex = -1;
-let currentUser = null;
-let membership = null;
-let audio = new Audio();
-let currentSong = null;
-let favoriteIds = JSON.parse(localStorage.getItem("ua_favorites") || "[]");
+      <div class="sheet-controls">
+        <button id="shuffleBtn" class="sheet-btn" title="Shuffle">🔀</button>
+        <button id="sheetPrevBtn" class="sheet-btn" title="Previous">⏮</button>
+        <button id="sheetPlayBtn" class="sheet-btn big" title="Play/Pause">▶</button>
+        <button id="sheetNextBtn" class="sheet-btn" title="Next">⏭</button>
+        <button id="repeatBtn" class="sheet-btn" title="Repeat">🔁</button>
+      </div>
+    </div>
+  </section>
 
-function toast(message) {
-  const el=document.getElementById("toast");
-  el.textContent=message;el.style.display="block";
-  setTimeout(()=>el.style.display="none",2600);
-}
-function showView(id) {
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function showHome(){showView("homeView");currentArtist=null;currentProjectName=null}
-function closeModal(id){document.getElementById(id).classList.remove("show")}
-function openAccount(){document.getElementById("accountModal").classList.add("show")}
-function openPremium(){document.getElementById("premiumModal").classList.add("show")}
-function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function artistName(a){return a?.name||a?.artist_name||"Unknown artist"}
-function artistImage(a){return a?.cover_url||a?.image_url||a?.artwork_url||a?.avatar_url||""}
-function songTitle(s){return s?.title||"Untitled"}
-function songArtist(s){return allArtists.find(a=>String(a.id)===String(s.artist_id))}
-function songCover(s){return s.cover_url||artistImage(songArtist(s))||""}
-function songUrl(s){return s.audio_url||""}
-function groupByEra(songs){
-  const groups={};
-  songs.forEach(s=>{const era=(s.era||"Unsorted").trim();(groups[era]??=[]).push(s)});
-  return groups;
-}
-async function loadArchive(){
-  const grid=document.getElementById("artistGrid");
-  grid.innerHTML='<div class="empty">Loading your archive...</div>';
-  const [artistResult,songResult]=await Promise.all([
-    supabaseClient.from("artists").select("*").order("name"),
-    supabaseClient.from("songs").select("*").order("created_at",{ascending:true})
-  ]);
-  if(artistResult.error){grid.innerHTML='<div class="empty">Could not load artists: '+safe(artistResult.error.message)+'</div>';return}
-  if(songResult.error){grid.innerHTML='<div class="empty">Could not load songs: '+safe(songResult.error.message)+'</div>';return}
-  allArtists=artistResult.data||[];
-  allSongs=songResult.data||[];
-  renderHome();
-  populateArtistSelect();
-}
-function renderHome(){
-  const q=(document.getElementById("searchInput")?.value||"").toLowerCase().trim();
-  const filtered=allArtists.filter(a=>{
-    const name=artistName(a).toLowerCase();
-    const artistSongs=allSongs.filter(s=>String(s.artist_id)===String(a.id));
-    return !q||name.includes(q)||artistSongs.some(s=>(s.title+" "+(s.era||"")).toLowerCase().includes(q));
-  });
-  document.getElementById("artistCount").textContent=filtered.length+" artists";
-  document.getElementById("artistGrid").innerHTML=filtered.length?filtered.map(a=>`
-    <div class="artist-card" onclick="openArtistById('${safe(a.id)}')">
-      <img class="artist-art" src="${safe(artistImage(a))}" onerror="this.style.opacity='.2'" alt="">
-      <div class="artist-info"><strong>${safe(artistName(a))}</strong><small>${allSongs.filter(s=>String(s.artist_id)===String(a.id)).length} tracks</small></div>
-    </div>`).join(""):'<div class="empty">No artists found.</div>';
-}
-function openArtistById(id){const a=allArtists.find(x=>String(x.id)===String(id));if(a)openArtist(a)}
-function openArtist(artist){
-  currentArtist=artist;currentProjectName=null;
-  const songs=allSongs.filter(s=>String(s.artist_id)===String(artist.id));
-  const img=artistImage(artist);
-  document.getElementById("artistHero").innerHTML=`
-    <div class="artist-hero">
-      <img src="${safe(img)}" alt="">
-      <div><div class="eyebrow">ARTIST ARCHIVE</div><h1>${safe(artistName(artist))}</h1><p class="sub">${songs.length} archived tracks</p></div>
-    </div>`;
-  const groups=groupByEra(songs);
-  const eras=Object.entries(groups);
-  document.getElementById("projectRack").innerHTML=eras.length?eras.map(([era,tracks])=>{
-    const cover=tracks.find(t=>t.cover_url)?.cover_url||img;
-    return `<div class="project-card" onclick="openProject('${safe(era).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')">
-      <img class="project-cover" src="${safe(cover)}" alt="">
-      <strong>${safe(era)}</strong><small>${tracks.length} tracks</small>
-    </div>`;
-  }).join(""):'<div class="empty">No projects or eras yet.</div>';
-  document.getElementById("artistTracks").innerHTML=renderTracks(songs);
-  showView("artistView");
-}
-function openProject(era){
-  if(!currentArtist)return;
-  currentProjectName=era;
-  const tracks=allSongs.filter(s=>String(s.artist_id)===String(currentArtist.id)&&(s.era||"Unsorted").trim()===era);
-  currentTracks=tracks;
-  const cover=tracks.find(t=>t.cover_url)?.cover_url||artistImage(currentArtist);
-  document.getElementById("projectHero").innerHTML=`
-    <img src="${safe(cover)}" alt="">
-    <div><div class="eyebrow">${safe(artistName(currentArtist))}</div><h1>${safe(era)}</h1><p class="sub">${tracks.length} tracks</p></div>`;
-  document.getElementById("projectTrackCount").textContent=tracks.length+" tracks";
-  document.getElementById("projectTracks").innerHTML=renderTracks(tracks);
-  showView("projectView");
-}
-function backToArtist(){if(currentArtist)openArtist(currentArtist);else showHome()}
-function renderTracks(tracks){
-  if(!tracks.length)return '<div class="empty">No tracks here yet.</div>';
-  return tracks.map((s,i)=>`
-    <div class="track">
-      <span class="track-num">${i+1}</span>
-      <div class="track-title"><strong>${safe(songTitle(s))}</strong><small>${safe(s.era||"Unsorted")}</small></div>
-      <button title="Favorite" onclick="event.stopPropagation();toggleFavorite('${safe(s.id)}')">${favoriteIds.includes(String(s.id))?"♥":"♡"}</button>
-      <button title="Play" onclick="playTracks('${safe(s.id)}')">▶</button>
-    </div>`).join("");
-}
-function playTracks(id){
-  const source=currentProjectName
-    ?allSongs.filter(s=>String(s.artist_id)===String(currentArtist?.id)&&(s.era||"Unsorted").trim()===currentProjectName)
-    :currentArtist?allSongs.filter(s=>String(s.artist_id)===String(currentArtist.id)):allSongs;
-  queue=source;queueIndex=queue.findIndex(s=>String(s.id)===String(id));
-  if(queueIndex<0){queue=allSongs;queueIndex=queue.findIndex(s=>String(s.id)===String(id))}
-  playCurrent();
-}
-function playCurrent(){
-  currentSong=queue[queueIndex];if(!currentSong)return;
-  const url=songUrl(currentSong);
-  if(!url){toast("This track has no audio file yet.");return}
-  audio.src=url;audio.play().then(()=>{
-    document.getElementById("playButton").textContent="Ⅱ";
-  }).catch(()=>toast("Unable to play this audio file."));
-  document.getElementById("playerTitle").textContent=songTitle(currentSong);
-  document.getElementById("playerArtist").textContent=artistName(songArtist(currentSong));
-  document.getElementById("playerCover").src=songCover(currentSong);
-}
-function togglePlay(){
-  if(!audio.src){if(allSongs.length){queue=allSongs;queueIndex=0;playCurrent()}return}
-  if(audio.paused){audio.play();document.getElementById("playButton").textContent="Ⅱ"}
-  else{audio.pause();document.getElementById("playButton").textContent="▶"}
-}
-function nextTrack(){if(queueIndex<queue.length-1){queueIndex++;playCurrent()}}
-function previousTrack(){if(audio.currentTime>3){audio.currentTime=0;return}if(queueIndex>0){queueIndex--;playCurrent()}}
-function formatTime(n){if(!Number.isFinite(n))return"0:00";return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0")}
-audio.addEventListener("timeupdate",()=>{
-  const p=audio.duration?audio.currentTime/audio.duration*100:0;
-  document.getElementById("seek").value=p;
-  document.getElementById("currentTime").textContent=formatTime(audio.currentTime);
-  document.getElementById("duration").textContent=formatTime(audio.duration);
-});
-audio.addEventListener("ended",nextTrack);
-function seekAudio(value){if(audio.duration)audio.currentTime=audio.duration*Number(value)/100}
-function toggleFavorite(id){
-  id=String(id);
-  favoriteIds=favoriteIds.includes(id)?favoriteIds.filter(x=>x!==id):[...favoriteIds,id];
-  localStorage.setItem("ua_favorites",JSON.stringify(favoriteIds));
-  if(currentArtist)openArtist(currentArtist);
-  toast("Favorites updated");
-}
-function showFavorites(){
-  const tracks=allSongs.filter(s=>favoriteIds.includes(String(s.id)));
-  document.getElementById("favoriteTracks").innerHTML=renderTracks(tracks);
-  closeModal("accountModal");showView("favoritesView");
-}
-async function refreshUser(){
-  const {data}=await supabaseClient.auth.getUser();
-  currentUser=data?.user||null;
-  const status=document.getElementById("accountStatus");
-  document.getElementById("authFields").style.display=currentUser?"none":"block";
-  document.getElementById("signedInActions").style.display=currentUser?"block":"none";
-  status.textContent=currentUser?"Signed in as "+currentUser.email:"Sign in or create an account.";
-  const admin=(currentUser?.app_metadata?.role==="admin"||currentUser?.user_metadata?.role==="admin"||currentUser?.app_metadata?.is_admin===true||currentUser?.user_metadata?.is_admin===true);
-  document.getElementById("adminButton").style.display=admin?"inline-block":"none";
-  membership=null;
-  if(currentUser){
-    const {data:m}=await supabaseClient.from("memberships").select("*").eq("user_id",currentUser.id).maybeSingle();
-    membership=m||null;
-  }
-  document.getElementById("membershipStatus").textContent=membership?.status==="active"?"Premium membership active":"Free membership";
-}
-async function signUp(){
-  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
-  if(!email||!password)return toast("Enter your email and password.");
-  const {error}=await supabaseClient.auth.signUp({email,password});
-  if(error)return toast(error.message);
-  toast("Account created. Check your email if confirmation is required.");
-  await refreshUser();
-}
-async function signIn(){
-  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-  if(error)return toast(error.message);
-  toast("Signed in.");
-  await refreshUser();
-}
-async function signOut(){
-  await supabaseClient.auth.signOut();await refreshUser();toast("Signed out.");
-}
-async function startCheckout(){
-  if(!currentUser){closeModal("premiumModal");openAccount();toast("Sign in before starting Premium.");return}
-  const msg=document.getElementById("premiumMessage");msg.textContent="Opening secure checkout...";
-  const {data,error}=await supabaseClient.functions.invoke("create-checkout-session");
-  if(error){msg.textContent="Checkout error: "+error.message;return}
-  const url=data?.url||data?.checkout_url;
-  if(!url){msg.textContent="Checkout URL was not returned. Check your Edge Function response.";return}
-  window.location.href=url;
-}
-function showAdmin(){
-  closeModal("accountModal");
-  const admin=(currentUser?.app_metadata?.role==="admin"||currentUser?.user_metadata?.role==="admin"||currentUser?.app_metadata?.is_admin===true||currentUser?.user_metadata?.is_admin===true);
-  if(!admin)return toast("Your account does not have admin access.");
-  populateArtistSelect();showView("adminView");
-}
-function populateArtistSelect(){
-  const select=document.getElementById("uploadArtist");
-  if(!select)return;
-  select.innerHTML=allArtists.map(a=>`<option value="${safe(a.id)}">${safe(artistName(a))}</option>`).join("");
-}
-async function uploadFile(file,folder){
-  const ext=(file.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"");
-  const path=folder+"/"+crypto.randomUUID()+"."+ext;
-  const {error}=await supabaseClient.storage.from("archive-audio").upload(path,file,{upsert:false,contentType:file.type||undefined});
-  if(error)throw error;
-  const {data}=supabaseClient.storage.from("archive-audio").getPublicUrl(path);
-  return data.publicUrl;
-}
-async function createArtist(){
-  if(!currentUser)return toast("Sign in first.");
-  const admin=(currentUser?.app_metadata?.role==="admin"||currentUser?.user_metadata?.role==="admin"||currentUser?.app_metadata?.is_admin===true||currentUser?.user_metadata?.is_admin===true);
-  if(!admin)return toast("Admin access required.");
-  const name=document.getElementById("newArtistName").value.trim();
-  if(!name)return toast("Enter an artist name.");
-  const image=document.getElementById("newArtistImage").files[0];
-  let imageUrl=null;
-  try{
-    if(image)imageUrl=await uploadFile(image,"artist-art");
-    const row={name};
-    if(imageUrl)row.cover_url=imageUrl;
-    const {error}=await supabaseClient.from("artists").insert(row);
-    if(error)throw error;
-    toast("Artist created.");document.getElementById("newArtistName").value="";
-    document.getElementById("newArtistImage").value="";
-    await loadArchive();
-  }catch(e){toast("Could not create artist: "+e.message)}
-}
-async function uploadTracks(){
-  if(!currentUser)return toast("Sign in first.");
-  const admin=(currentUser?.app_metadata?.role==="admin"||currentUser?.user_metadata?.role==="admin"||currentUser?.app_metadata?.is_admin===true||currentUser?.user_metadata?.is_admin===true);
-  if(!admin)return toast("Admin access required.");
-  const artistId=document.getElementById("uploadArtist").value;
-  const era=document.getElementById("uploadEra").value.trim()||"Unsorted";
-  const files=[...document.getElementById("uploadAudio").files];
-  const coverFile=document.getElementById("uploadCover").files[0];
-  if(!artistId||!files.length)return toast("Choose an artist and at least one audio file.");
-  const status=document.getElementById("uploadStatus");
-  status.textContent="Preparing upload...";
-  try{
-    let coverUrl=null;
-    if(coverFile)coverUrl=await uploadFile(coverFile,"project-covers");
-    for(let i=0;i<files.length;i++){
-      status.textContent="Uploading "+(i+1)+" of "+files.length+"...";
-      const file=files[i];
-      const audioUrl=await uploadFile(file,"tracks");
-      const title=file.name.replace(/\.[^/.]+$/,"").replace(/[_-]+/g," ").trim();
-      const row={title,artist_id:artistId,era,audio_url:audioUrl};
-      if(coverUrl)row.cover_url=coverUrl;
-      const {error}=await supabaseClient.from("songs").insert(row);
-      if(error)throw error;
+  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+
+  <script>
+    const CATALOG = [
+      {
+        id: 'tory-lanez',
+        name: 'Tory Lanez',
+        era: 'Alone At Prom / Vault',
+        artwork: './assets/tory.png',
+        tracks: [
+          { id: 'tory-1', title: 'Dip Slow', album: 'Vault', url: './audio/tory-dip-slow.mp3' },
+          { id: 'tory-2', title: "What's Gone Make You Love Me", album: 'Vault', url: './audio/tory-wgmy.mp3' },
+          { id: 'tory-3', title: 'LUCKY', album: 'Vault', url: './audio/tory-lucky.mp3' },
+          { id: 'tory-4', title: 'I Wanna', album: 'Vault', url: './audio/tory-i-wanna.mp3' }
+        ]
+      },
+      {
+        id: 'future',
+        name: 'Future',
+        era: 'Monster / Vault',
+        artwork: './assets/future.png',
+        tracks: [
+          { id: 'fut-1', title: 'Vault Session 01', album: 'Unreleased', url: './audio/future-01.mp3' },
+          { id: 'fut-2', title: 'Vault Session 02', album: 'Unreleased', url: './audio/future-02.mp3' }
+        ]
+      },
+      {
+        id: 'meek-mill',
+        name: 'Meek Mill',
+        era: 'DC Vault',
+        artwork: './assets/meek.png',
+        tracks: [
+          { id: 'meek-1', title: 'Vault Session 01', album: 'Unreleased', url: './audio/meek-01.mp3' }
+        ]
+      },
+      {
+        id: '2pac',
+        name: '2Pac',
+        era: 'OG Archive',
+        artwork: './assets/2pac.png',
+        tracks: [
+          { id: 'pac-1', title: 'OG Reference 01', album: 'Archive', url: './audio/pac-01.mp3' }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'vault_archive_state_v1';
+    const audio = document.getElementById('audio');
+
+    const state = {
+      artistIndex: 0,
+      playingArtistIndex: 0,
+      playingTrackIndex: 0,
+      hasTrack: false,
+      shuffle: false,
+      repeat: false,
+      filter: 'all',
+      search: '',
+      favorites: [],
+      recentIds: [],
+      navStack: [{ view: 'home', artistIndex: 0 }]
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
+      if (Array.isArray(saved.recentIds)) state.recentIds = saved.recentIds;
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          favorites: state.favorites,
+          recentIds: state.recentIds
+        }));
+      } catch (_) {}
     }
-    status.textContent="Upload complete.";
-    toast("Tracks uploaded successfully.");
-    document.getElementById("uploadAudio").value="";
-    document.getElementById("uploadCover").value="";
-    await loadArchive();
-  }catch(e){status.textContent="Upload stopped: "+e.message;toast("Upload failed: "+e.message)}
-}
 
-// Swipe between artists on artist/project pages. The CD rack keeps its own horizontal scroll.
-let touchStartX=0,touchStartY=0,touchTarget=null;
-document.addEventListener("touchstart",e=>{
-  touchTarget=e.target;
-  if(touchTarget.closest(".rack"))return;
-  touchStartX=e.changedTouches[0].screenX;
-  touchStartY=e.changedTouches[0].screenY;
-},{passive:true});
-document.addEventListener("touchend",e=>{
-  if(!currentArtist||touchTarget?.closest(".rack"))return;
-  const dx=e.changedTouches[0].screenX-touchStartX;
-  const dy=e.changedTouches[0].screenY-touchStartY;
-  if(Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.25)return;
-  const index=allArtists.findIndex(a=>String(a.id)===String(currentArtist.id));
-  const next=index+(dx<0?1:-1);
-  if(next>=0&&next<allArtists.length)openArtist(allArtists[next]);
-},{passive:true});
+    function toAbsoluteUrl(path) {
+      return new URL(path, window.location.href).href;
+    }
 
-supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshUser,0)});
-refreshUser();
-loadArchive();
-</script>
+    function mimeFromUrl(url) {
+      const lower = url.split('?')[0].toLowerCase();
+      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+      if (lower.endsWith('.webp')) return 'image/webp';
+      return 'image/png';
+    }
+
+    function syncMediaSession(artist, track) {
+      if (!('mediaSession' in navigator)) return;
+      const artUrl = toAbsoluteUrl(track.artwork || artist.artwork || './assets/logo.png');
+      const mime = mimeFromUrl(artUrl);
+
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: artist.name,
+        album: track.album || artist.era || 'Vault Archive',
+        artwork: [
+          { src: artUrl, sizes: '96x96', type: mime },
+          { src: artUrl, sizes: '192x192', type: mime },
+          { src: artUrl, sizes: '256x256', type: mime },
+          { src: artUrl, sizes: '512x512', type: mime }
+        ]
+      });
+
+      navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => stepTrack(-1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
+      navigator.mediaSession.setActionHandler('seekto', (details) => {
+        if (typeof details.seekTime === 'number' && Number.isFinite(details.seekTime)) {
+          audio.currentTime = details.seekTime;
+        }
+      });
+    }
+
+    function filteredArtists() {
+      const q = state.search.trim().toLowerCase();
+      return CATALOG.map((artist, idx) => ({ artist, idx })).filter(({ artist }) => {
+        const matchesQuery = !q ||
+          artist.name.toLowerCase().includes(q) ||
+          artist.tracks.some(t => t.title.toLowerCase().includes(q));
+        if (!matchesQuery) return false;
+        if (state.filter === 'favorites') {
+          return artist.tracks.some(t => state.favorites.includes(t.id));
+        }
+        if (state.filter === 'recent') {
+          return artist.tracks.some(t => state.recentIds.includes(t.id));
+        }
+        return true;
+      });
+    }
+
+    function renderStage() {
+      const trackEl = document.getElementById('stageTrack');
+      const dotsEl = document.getElementById('stageDots');
+      trackEl.innerHTML = '';
+      dotsEl.innerHTML = '';
+
+      CATALOG.forEach((artist, idx) => {
+        const slide = document.createElement('div');
+        slide.className = 'stage-slide';
+        slide.innerHTML = `
+          <img class="stage-art" src="${artist.artwork}" alt="${artist.name}" />
+          <div>
+            <div class="stage-kicker">Swipe Artists · ${idx + 1} / ${CATALOG.length}</div>
+            <div class="stage-title">${artist.name}</div>
+            <div class="stage-sub">${artist.era} · ${artist.tracks.length} tracks</div>
+          </div>
+        `;
+        slide.addEventListener('click', () => openArtistDetail(idx, true));
+        trackEl.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.className = `dot ${idx === state.artistIndex ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `Go to ${artist.name}`);
+        dot.addEventListener('click', () => setStageIndex(idx));
+        dotsEl.appendChild(dot);
+      });
+
+      trackEl.style.transform = `translate3d(-${state.artistIndex * 100}%, 0, 0)`;
+    }
+
+    function setStageIndex(idx) {
+      state.artistIndex = (idx + CATALOG.length) % CATALOG.length;
+      renderStage();
+      renderArtistGrid();
+    }
+
+    function renderArtistGrid() {
+      const grid = document.getElementById('artistGrid');
+      const list = filteredArtists();
+      grid.innerHTML = '';
+
+      list.forEach(({ artist, idx }) => {
+        const card = document.createElement('div');
+        card.className = `artist-card ${idx === state.artistIndex ? 'selected' : ''}`;
+        card.innerHTML = `
+          <img src="${artist.artwork}" alt="${artist.name}" />
+          <div class="artist-card-name">${artist.name}</div>
+          <div class="artist-card-meta">${artist.tracks.length} tracks</div>
+        `;
+        card.addEventListener('click', () => {
+          state.artistIndex = idx;
+          openArtistDetail(idx, true);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDetail() {
+      const artist = CATALOG[state.artistIndex];
+      document.getElementById('detailArt').src = artist.artwork;
+      document.getElementById('detailName').textContent = artist.name;
+      document.getElementById('detailMeta').textContent = `${artist.era} · ${artist.tracks.length} tracks`;
+
+      const listEl = document.getElementById('trackList');
+      listEl.innerHTML = '';
+
+      const q = state.search.trim().toLowerCase();
+      artist.tracks.forEach((track, tIdx) => {
+        if (q && !track.title.toLowerCase().includes(q) && !artist.name.toLowerCase().includes(q)) return;
+        const isPlaying = state.hasTrack && state.playingArtistIndex === state.artistIndex && state.playingTrackIndex === tIdx;
+        const isFav = state.favorites.includes(track.id);
+
+        const row = document.createElement('div');
+        row.className = `track-item ${isPlaying ? 'active' : ''}`;
+        row.innerHTML = `
+          <div class="track-idx">${isPlaying && !audio.paused ? '⏸' : tIdx + 1}</div>
+          <div class="track-meta">
+            <div class="track-name">${track.title}</div>
+            <div class="track-sub">${artist.name} · ${track.album}</div>
+          </div>
+          <button class="fav-btn" aria-label="Favorite">${isFav ? '♥' : '♡'}</button>
+        `;
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.fav-btn')) return;
+          playTrack(state.artistIndex, tIdx);
+        });
+
+        row.querySelector('.fav-btn').addEventListener('click', () => {
+          toggleFavorite(track.id);
+          renderDetail();
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function applyNavEntry(entry) {
+      const homeView = document.getElementById('homeView');
+      const detailView = document.getElementById('detailView');
+      const backBtn = document.getElementById('backBtn');
+      const headerTitle = document.getElementById('headerTitle');
+
+      if (entry.view === 'detail') {
+        state.artistIndex = entry.artistIndex;
+        homeView.classList.remove('active');
+        detailView.classList.add('active');
+        backBtn.hidden = state.navStack.length <= 1;
+        headerTitle.textContent = CATALOG[state.artistIndex].name;
+        renderDetail();
+      } else {
+        homeView.classList.add('active');
+        detailView.classList.remove('active');
+        backBtn.hidden = true;
+        headerTitle.textContent = 'Vault Archive';
+        renderStage();
+        renderArtistGrid();
+      }
+    }
+
+    function openArtistDetail(idx, push = true) {
+      state.artistIndex = (idx + CATALOG.length) % CATALOG.length;
+      const entry = { view: 'detail', artistIndex: state.artistIndex };
+      if (push) {
+        state.navStack.push(entry);
+        history.pushState({ depth: state.navStack.length }, '', `#${CATALOG[state.artistIndex].id}`);
+      }
+      applyNavEntry(entry);
+    }
+
+    function goBack() {
+      if (state.navStack.length > 1) {
+        state.navStack.pop();
+        applyNavEntry(state.navStack[state.navStack.length - 1]);
+      } else {
+        applyNavEntry({ view: 'home', artistIndex: state.artistIndex });
+      }
+    }
+
+    function toggleFavorite(trackId) {
+      const i = state.favorites.indexOf(trackId);
+      if (i >= 0) state.favorites.splice(i, 1);
+      else state.favorites.push(trackId);
+      saveState();
+      updateSheetFavLabel();
+    }
+
+    function updateSheetFavLabel() {
+      const artist = CATALOG[state.playingArtistIndex];
+      const track = artist?.tracks[state.playingTrackIndex];
+      const btn = document.getElementById('sheetFavBtn');
+      if (!track) return;
+      btn.textContent = state.favorites.includes(track.id) ? '♥ Saved' : '♡ Save';
+    }
+
+    function playTrack(artistIdx, trackIdx) {
+      const artist = CATALOG[artistIdx];
+      const len = artist.tracks.length;
+      const wrapped = ((trackIdx % len) + len) % len;
+      const track = artist.tracks[wrapped];
+
+      state.playingArtistIndex = artistIdx;
+      state.playingTrackIndex = wrapped;
+      state.hasTrack = true;
+
+      state.recentIds = [track.id, ...state.recentIds.filter(id => id !== track.id)].slice(0, 30);
+      saveState();
+
+      audio.src = track.url;
+      audio.play().catch(() => {});
+
+      const art = track.artwork || artist.artwork || './assets/logo.png';
+      document.getElementById('miniArt').src = art;
+      document.getElementById('miniTitle').textContent = track.title;
+      document.getElementById('miniArtist').textContent = artist.name;
+      document.getElementById('sheetArt').src = art;
+      document.getElementById('sheetTitle').textContent = track.title;
+      document.getElementById('sheetArtist').textContent = artist.name;
+
+      updateSheetFavLabel();
+      syncMediaSession(artist, track);
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    }
+
+    function stepTrack(delta) {
+      if (!state.hasTrack) return;
+      const artist = CATALOG[state.playingArtistIndex];
+      if (state.shuffle && artist.tracks.length > 1) {
+        let next = Math.floor(Math.random() * artist.tracks.length);
+        if (next === state.playingTrackIndex) next = (next + 1) % artist.tracks.length;
+        playTrack(state.playingArtistIndex, next);
+      } else {
+        playTrack(state.playingArtistIndex, state.playingTrackIndex + delta);
+      }
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Stage swipe gesture
+    const stage = document.getElementById('artistStage');
+    const stageTrack = document.getElementById('stageTrack');
+    let stageStartX = 0;
+    let stageDeltaX = 0;
+    let stageDragging = false;
+
+    stage.addEventListener('touchstart', (e) => {
+      stageStartX = e.touches[0].clientX;
+      stageDeltaX = 0;
+      stageDragging = true;
+      stageTrack.classList.add('dragging');
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (!stageDragging) return;
+      stageDeltaX = e.touches[0].clientX - stageStartX;
+      const pct = -(state.artistIndex * 100) + (stageDeltaX / stage.clientWidth) * 100;
+      stageTrack.style.transform = `translate3d(${pct}%, 0, 0)`;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', () => {
+      if (!stageDragging) return;
+      stageDragging = false;
+      stageTrack.classList.remove('dragging');
+      if (Math.abs(stageDeltaX) > 65) {
+        setStageIndex(state.artistIndex + (stageDeltaX < 0 ? 1 : -1));
+      } else {
+        renderStage();
+      }
+    });
+
+    // Edge swipe right to go back from artist detail
+    let docStartX = 0;
+    let docStartY = 0;
+    document.addEventListener('touchstart', (e) => {
+      docStartX = e.touches[0].clientX;
+      docStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - docStartX;
+      const dy = t.clientY - docStartY;
+      if (docStartX < 48 && dx > 90 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (document.getElementById('nowPlayingSheet').classList.contains('open')) {
+          document.getElementById('nowPlayingSheet').classList.remove('open');
+        } else if (document.getElementById('detailView').classList.contains('active')) {
+          goBack();
+        }
+      }
+    }, { passive: true });
+
+    // Controls
+    document.getElementById('backBtn').addEventListener('click', goBack);
+    document.getElementById('prevArtistBtn').addEventListener('click', () => openArtistDetail(state.artistIndex - 1, false));
+    document.getElementById('nextArtistBtn').addEventListener('click', () => openArtistDetail(state.artistIndex + 1, false));
+    document.getElementById('playAllBtn').addEventListener('click', () => playTrack(state.artistIndex, 0));
+    document.getElementById('shuffleAllBtn').addEventListener('click', () => {
+      state.shuffle = true;
+      document.getElementById('shuffleBtn').classList.add('toggled');
+      playTrack(state.artistIndex, Math.floor(Math.random() * CATALOG[state.artistIndex].tracks.length));
+    });
+
+    const togglePlay = () => {
+      if (!state.hasTrack) {
+        playTrack(state.artistIndex, 0);
+        return;
+      }
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    };
+
+    document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
+    document.getElementById('sheetPlayBtn').addEventListener('click', togglePlay);
+    document.getElementById('miniPrevBtn').addEventListener('click', () => stepTrack(-1));
+    document.getElementById('sheetPrevBtn').addEventListener('click', () => stepTrack(-1));
+    document.getElementById('miniNextBtn').addEventListener('click', () => stepTrack(1));
+    document.getElementById('sheetNextBtn').addEventListener('click', () => stepTrack(1));
+
+    const openSheet = () => document.getElementById('nowPlayingSheet').classList.add('open');
+    const closeSheet = () => document.getElementById('nowPlayingSheet').classList.remove('open');
+    document.getElementById('miniMeta').addEventListener('click', openSheet);
+    document.getElementById('miniArt').addEventListener('click', openSheet);
+    document.getElementById('queueToggleBtn').addEventListener('click', openSheet);
+    document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+
+    document.getElementById('sheetFavBtn').addEventListener('click', () => {
+      const track = CATALOG[state.playingArtistIndex]?.tracks[state.playingTrackIndex];
+      if (!track) return;
+      toggleFavorite(track.id);
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', (e) => {
+      state.shuffle = !state.shuffle;
+      e.currentTarget.classList.toggle('toggled', state.shuffle);
+    });
+
+    document.getElementById('repeatBtn').addEventListener('click', (e) => {
+      state.repeat = !state.repeat;
+      audio.loop = state.repeat;
+      e.currentTarget.classList.toggle('toggled', state.repeat);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderArtistGrid();
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    });
+
+    document.querySelectorAll('.pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        state.filter = pill.dataset.filter;
+        renderArtistGrid();
+      });
+    });
+
+    const scrubber = document.getElementById('scrubber');
+    scrubber.addEventListener('input', () => {
+      if (!Number.isFinite(audio.duration)) return;
+      audio.currentTime = (Number(scrubber.value) / 100) * audio.duration;
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('miniProgressFill').style.width = `${pct}%`;
+      scrubber.value = String(pct);
+      document.getElementById('currentTimeLabel').textContent = formatTime(audio.currentTime);
+      document.getElementById('durationLabel').textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('play', () => {
+      document.getElementById('miniPlayBtn').textContent = '⏸';
+      document.getElementById('sheetPlayBtn').textContent = '⏸';
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    });
+
+    audio.addEventListener('pause', () => {
+      document.getElementById('miniPlayBtn').textContent = '▶';
+      document.getElementById('sheetPlayBtn').textContent = '▶';
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    });
+
+    audio.addEventListener('ended', () => {
+      if (!state.repeat) stepTrack(1);
+    });
+
+    window.addEventListener('popstate', goBack);
+
+    renderStage();
+    renderArtistGrid();
+    history.replaceState({ depth: 1 }, '', window.location.pathname);
+  </script>
 </body>
 </html>
