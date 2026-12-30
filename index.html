@@ -6,22 +6,17 @@
   <meta name="theme-color" content="#09090d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Vault Archive — Artist Player</title>
+  <title>Vault Archive</title>
   <style>
     :root {
       --bg: #09090d;
-      --surface: #121219;
-      --surface-2: #1b1b25;
-      --surface-3: #252533;
-      --text: #f6f6fa;
-      --muted: #9b9bae;
+      --surface: #12121a;
+      --surface-2: #1b1b26;
+      --surface-3: #252534;
+      --text: #f5f5f8;
+      --muted: #9c9cb0;
+      --border: rgba(255, 255, 255, 0.1);
       --accent: #ffffff;
-      --accent-soft: rgba(255, 255, 255, 0.14);
-      --border: rgba(255, 255, 255, 0.09);
-      --danger: #ff5c77;
-      --radius-lg: 22px;
-      --radius-md: 15px;
-      --radius-sm: 10px;
     }
 
     * {
@@ -44,7 +39,7 @@
       color: inherit;
     }
 
-    .app-header {
+    header {
       position: sticky;
       top: 0;
       z-index: 40;
@@ -53,78 +48,79 @@
       justify-content: space-between;
       gap: 10px;
       padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-      background: rgba(9, 9, 13, 0.86);
+      background: rgba(9, 9, 13, 0.9);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
 
-    .header-left, .header-right {
+    .header-group {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 72px;
+      gap: 6px;
+      min-width: 76px;
     }
 
-    .header-right {
+    .header-group.right {
       justify-content: flex-end;
     }
 
-    .brand {
-      font-size: 16px;
+    #titleEl {
       font-weight: 700;
+      font-size: 16px;
       letter-spacing: -0.02em;
-      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .icon-btn {
-      border: 1px solid var(--border);
+    .btn {
       background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 7px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       transition: transform 0.12s ease, background 0.12s ease;
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
+    .btn:active {
       background: var(--surface-3);
+      transform: scale(0.97);
     }
 
-    .icon-btn[hidden] {
+    .btn[hidden] {
       display: none;
     }
 
-    .app-main {
+    main {
       max-width: 820px;
       margin: 0 auto;
-      padding: 14px 16px 132px;
+      padding: 16px 16px 144px;
+      touch-action: pan-y;
     }
 
-    .search-wrap {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
+    .view {
+      display: none;
     }
 
-    .search-input {
-      flex: 1;
+    .view.active {
+      display: block;
+    }
+
+    .search {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 10px 16px;
+      padding: 11px 16px;
       font-size: 14px;
+      margin-bottom: 12px;
       outline: none;
     }
 
-    .search-input:focus {
+    .search:focus {
       border-color: rgba(255, 255, 255, 0.35);
     }
 
@@ -154,33 +150,38 @@
     }
 
     .pill.active {
-      background: var(--text);
+      background: var(--accent);
       color: var(--bg);
-      border-color: var(--text);
+      border-color: var(--accent);
     }
 
-    .view {
-      display: none;
+    .swipe-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    .view.active {
-      display: block;
-    }
-
-    /* Artist swipe stage */
     .stage-wrap {
       position: relative;
       overflow: hidden;
-      border-radius: var(--radius-lg);
+      border-radius: 20px;
       border: 1px solid var(--border);
       background: var(--surface);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       touch-action: pan-y;
     }
 
     .stage-track {
       display: flex;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
@@ -190,18 +191,18 @@
 
     .stage-slide {
       flex: 0 0 100%;
-      padding: 18px;
+      padding: 16px;
       display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 16px;
+      grid-template-columns: 96px 1fr;
+      gap: 14px;
       align-items: center;
       cursor: pointer;
     }
 
     .stage-art {
-      width: 112px;
-      height: 112px;
-      border-radius: var(--radius-md);
+      width: 96px;
+      height: 96px;
+      border-radius: 14px;
       object-fit: cover;
       background: var(--surface-2);
     }
@@ -215,9 +216,9 @@
     }
 
     .stage-title {
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 800;
-      margin: 4px 0;
+      margin: 3px 0;
       letter-spacing: -0.02em;
     }
 
@@ -230,288 +231,216 @@
       display: flex;
       justify-content: center;
       gap: 6px;
-      padding: 0 0 14px;
+      margin-bottom: 14px;
     }
 
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: var(--surface-3);
       border: none;
+      background: var(--surface-3);
       padding: 0;
       cursor: pointer;
     }
 
     .dot.active {
       width: 20px;
-      background: var(--text);
+      background: var(--accent);
     }
 
-    .artist-grid {
+    .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
     @media (min-width: 640px) {
-      .artist-grid {
+      .grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    .artist-card {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 16px;
       padding: 11px;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
     }
 
-    .artist-card:active {
-      transform: scale(0.98);
-    }
-
-    .artist-card.selected {
+    .card.selected {
       border-color: rgba(255, 255, 255, 0.45);
     }
 
-    .artist-card img {
+    .card img, .hero img, .mini-art, .sheet-art {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: var(--radius-sm);
+      border-radius: 12px;
       background: var(--surface-2);
       display: block;
     }
 
-    .artist-card-name {
+    .card-title {
       font-weight: 700;
-      font-size: 15px;
       margin-top: 9px;
+      font-size: 15px;
     }
 
-    .artist-card-meta {
+    .card-sub {
       color: var(--muted);
       font-size: 12px;
       margin-top: 2px;
     }
 
-    .detail-banner {
+    .hero {
       display: flex;
-      align-items: center;
       gap: 14px;
+      align-items: center;
       padding: 14px;
-      border-radius: var(--radius-lg);
+      border-radius: 18px;
       background: var(--surface);
       border: 1px solid var(--border);
       margin-bottom: 14px;
     }
 
-    .detail-banner img {
-      width: 86px;
-      height: 86px;
-      border-radius: var(--radius-md);
-      object-fit: cover;
-      flex: 0 0 86px;
+    .hero img {
+      width: 88px;
+      height: 88px;
+      flex: 0 0 88px;
     }
 
-    .detail-actions {
+    .hero-actions {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
       flex-wrap: wrap;
+      margin-top: 10px;
     }
 
-    .track-list {
+    .tracks {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .track-item {
+    .track {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       cursor: pointer;
     }
 
-    .track-item.active {
+    .track.playing {
+      border-color: #fff;
       background: var(--surface-2);
-      border-color: rgba(255, 255, 255, 0.36);
-    }
-
-    .track-idx {
-      width: 24px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .track-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .track-name {
-      font-weight: 650;
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-sub {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .fav-btn {
       background: transparent;
       border: none;
-      font-size: 17px;
+      font-size: 18px;
       cursor: pointer;
       padding: 4px 6px;
     }
 
-    /* Mini player */
-    .mini-player {
+    .mini {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: calc(12px + env(safe-area-inset-bottom));
-      z-index: 50;
       max-width: 796px;
       margin: 0 auto;
       border-radius: 20px;
-      background: rgba(22, 22, 31, 0.94);
-      backdrop-filter: blur(22px);
+      background: rgba(24, 24, 34, 0.96);
+      backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      z-index: 50;
       overflow: hidden;
     }
 
-    .mini-progress-bar {
+    .mini-bar {
       height: 3px;
       background: rgba(255, 255, 255, 0.12);
       width: 100%;
     }
 
-    .mini-progress-fill {
+    .mini-fill {
       height: 100%;
       width: 0%;
-      background: var(--text);
+      background: #fff;
       transition: width 0.2s linear;
     }
 
     .mini-row {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       padding: 10px 12px;
     }
 
     .mini-art {
       width: 48px;
       height: 48px;
-      border-radius: 11px;
-      object-fit: cover;
-      background: var(--surface-3);
-      cursor: pointer;
       flex: 0 0 48px;
+      border-radius: 10px;
+      cursor: pointer;
     }
 
-    .mini-info {
+    .mini-meta {
       flex: 1;
       min-width: 0;
       cursor: pointer;
     }
 
     .mini-title {
-      font-size: 14px;
       font-weight: 700;
+      font-size: 14px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .mini-artist {
-      font-size: 12px;
       color: var(--muted);
+      font-size: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .mini-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ctrl-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ctrl-btn.primary {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    /* Fullscreen Now Playing sheet */
-    .now-playing-sheet {
+    .sheet {
       position: fixed;
       inset: 0;
-      z-index: 80;
-      background: linear-gradient(180deg, #1d1d2a 0%, #09090d 62%);
-      padding: calc(18px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
+      z-index: 70;
       display: none;
       flex-direction: column;
       justify-content: space-between;
+      padding: calc(18px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #1d1d2a 0%, #09090d 65%);
       overflow-y: auto;
     }
 
-    .now-playing-sheet.open {
+    .sheet.open {
       display: flex;
-    }
-
-    .sheet-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .sheet-art {
-      width: min(340px, 78vw);
-      aspect-ratio: 1 / 1;
-      border-radius: 24px;
-      object-fit: cover;
-      margin: 20px auto;
-      display: block;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      width: min(330px, 76vw);
+      margin: 16px auto;
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
     }
 
     .scrubber {
       width: 100%;
-      accent-color: var(--text);
+      accent-color: #fff;
       cursor: pointer;
     }
 
@@ -520,15 +449,15 @@
       justify-content: space-between;
       font-size: 12px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .sheet-controls {
       display: flex;
-      align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin: 18px 0;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
     }
 
     .sheet-btn {
@@ -544,32 +473,31 @@
     .sheet-btn.big {
       width: 68px;
       height: 68px;
-      background: var(--text);
-      color: var(--bg);
+      background: #fff;
+      color: #09090d;
       font-size: 22px;
     }
 
     .sheet-btn.toggled {
-      border-color: var(--text);
-      background: var(--accent-soft);
+      border-color: #fff;
+      background: var(--surface-3);
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-left">
-      <button id="backBtn" class="icon-btn" hidden>← Back</button>
+  <header>
+    <div class="header-group">
+      <button id="backBtn" class="btn" hidden>← Back</button>
     </div>
-    <div id="headerTitle" class="brand">Vault Archive</div>
-    <div class="header-right">
-      <button id="queueToggleBtn" class="icon-btn">Now Playing</button>
+    <div id="titleEl">Artists</div>
+    <div class="header-group right">
+      <button id="prevArtist" class="btn" hidden>‹</button>
+      <button id="nextArtist" class="btn" hidden>›</button>
     </div>
   </header>
 
-  <main id="appMain" class="app-main">
-    <div class="search-wrap">
-      <input id="searchInput" class="search-input" type="search" placeholder="Search artists or unreleased tracks..." />
-    </div>
+  <main id="app">
+    <input id="searchInput" class="search" type="search" placeholder="Search artists or unreleased tracks..." />
 
     <div class="pill-row" id="filterPills">
       <button class="pill active" data-filter="all">All Artists</button>
@@ -577,93 +505,90 @@
       <button class="pill" data-filter="recent">Recently Played</button>
     </div>
 
-    <!-- Home / Artists View -->
     <section id="homeView" class="view active">
       <div class="stage-wrap" id="artistStage">
         <div class="stage-track" id="stageTrack"></div>
       </div>
       <div class="dots" id="stageDots"></div>
-      <div class="artist-grid" id="artistGrid"></div>
+
+      <div class="swipe-banner">
+        <span>Tap an artist · Swipe stage to browse · Swipe left edge → last page</span>
+        <span id="homeCount"></span>
+      </div>
+      <div id="artistGrid" class="grid"></div>
     </section>
 
-    <!-- Artist Detail View -->
     <section id="detailView" class="view">
-      <div class="detail-banner">
+      <div class="swipe-banner">
+        <span>Swipe left edge → last page · Swipe left/right → next/prev artist</span>
+        <span id="artistCounter"></span>
+      </div>
+      <div class="hero">
         <img id="detailArt" src="./assets/logo.png" alt="" />
         <div style="flex:1;min-width:0;">
-          <div class="stage-kicker">Artist Catalog</div>
-          <h2 id="detailName" style="margin:2px 0;font-size:22px;"></h2>
-          <div id="detailMeta" class="stage-sub"></div>
-          <div class="detail-actions">
-            <button id="playAllBtn" class="icon-btn">▶ Play All</button>
-            <button id="shuffleAllBtn" class="icon-btn">🔀 Shuffle</button>
-            <button id="prevArtistBtn" class="icon-btn">‹ Prev Artist</button>
-            <button id="nextArtistBtn" class="icon-btn">Next Artist ›</button>
+          <h2 id="detailName" style="margin:0;"></h2>
+          <div id="detailMeta" class="card-sub"></div>
+          <div class="hero-actions">
+            <button id="playAllBtn" class="btn">▶ Play All</button>
+            <button id="shuffleAllBtn" class="btn">🔀 Shuffle</button>
           </div>
         </div>
       </div>
-      <div id="trackList" class="track-list"></div>
+      <div id="trackList" class="tracks"></div>
     </section>
   </main>
 
-  <!-- Persistent Mini Player -->
-  <div class="mini-player">
-    <div class="mini-progress-bar">
-      <div id="miniProgressFill" class="mini-progress-fill"></div>
+  <div class="mini">
+    <div class="mini-bar">
+      <div id="miniFill" class="mini-fill"></div>
     </div>
     <div class="mini-row">
-      <img id="miniArt" class="mini-art" src="./assets/logo.png" alt="Cover" />
-      <div id="miniMeta" class="mini-info">
+      <img id="miniArt" class="mini-art" src="./assets/logo.png" alt="" />
+      <div id="miniMeta" class="mini-meta">
         <div id="miniTitle" class="mini-title">Nothing playing</div>
-        <div id="miniArtist" class="mini-artist">Tap any track to start</div>
+        <div id="miniArtist" class="mini-artist">Tap a song</div>
       </div>
-      <div class="mini-controls">
-        <button id="miniPrevBtn" class="ctrl-btn" aria-label="Previous">⏮</button>
-        <button id="miniPlayBtn" class="ctrl-btn primary" aria-label="Play or pause">▶</button>
-        <button id="miniNextBtn" class="ctrl-btn" aria-label="Next">⏭</button>
-      </div>
+      <button id="prevBtn" class="btn" aria-label="Previous">⏮</button>
+      <button id="playBtn" class="btn" aria-label="Play or pause">▶</button>
+      <button id="nextBtn" class="btn" aria-label="Next">⏭</button>
     </div>
   </div>
 
-  <!-- Fullscreen Now Playing Sheet -->
-  <section id="nowPlayingSheet" class="now-playing-sheet" aria-hidden="true">
-    <div class="sheet-top">
-      <button id="closeSheetBtn" class="icon-btn">⌄ Close</button>
-      <span class="stage-kicker">Control Center Synced</span>
-      <button id="sheetFavBtn" class="icon-btn">♡ Save</button>
+  <section id="sheet" class="sheet" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button id="closeSheet" class="btn">⌄ Close</button>
+      <span class="card-sub">Control Center Synced</span>
+      <button id="sheetFavBtn" class="btn">♡ Save</button>
     </div>
-
     <div>
-      <img id="sheetArt" class="sheet-art" src="./assets/logo.png" alt="Artwork" />
+      <img id="sheetArt" class="sheet-art" src="./assets/logo.png" alt="" />
       <div style="text-align:center;">
-        <h2 id="sheetTitle" style="margin:0;font-size:24px;">No Track Selected</h2>
-        <div id="sheetArtist" style="color:var(--muted);margin-top:4px;font-size:15px;">—</div>
+        <h2 id="sheetTitle" style="margin:0;font-size:24px;">Nothing playing</h2>
+        <div id="sheetArtist" class="card-sub" style="font-size:15px;margin-top:4px;">—</div>
       </div>
     </div>
-
     <div>
       <input id="scrubber" class="scrubber" type="range" min="0" max="100" value="0" step="0.1" />
       <div class="time-row">
-        <span id="currentTimeLabel">0:00</span>
-        <span id="durationLabel">0:00</span>
+        <span id="curTime">0:00</span>
+        <span id="durTime">0:00</span>
       </div>
-
       <div class="sheet-controls">
         <button id="shuffleBtn" class="sheet-btn" title="Shuffle">🔀</button>
-        <button id="sheetPrevBtn" class="sheet-btn" title="Previous">⏮</button>
-        <button id="sheetPlayBtn" class="sheet-btn big" title="Play/Pause">▶</button>
-        <button id="sheetNextBtn" class="sheet-btn" title="Next">⏭</button>
+        <button id="sheetPrev" class="sheet-btn" title="Previous">⏮</button>
+        <button id="sheetPlay" class="sheet-btn big" title="Play/Pause">▶</button>
+        <button id="sheetNext" class="sheet-btn" title="Next">⏭</button>
         <button id="repeatBtn" class="sheet-btn" title="Repeat">🔁</button>
       </div>
     </div>
   </section>
 
-  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+  <audio id="audio" preload="metadata" playsinline crossorigin="anonymous"></audio>
 
   <script>
-    const CATALOG = [
+    const ARTISTS = [
       {
-        id: 'tory-lanez',
+        id: 'tory',
         name: 'Tory Lanez',
         era: 'Alone At Prom / Vault',
         artwork: './assets/tory.png',
@@ -671,7 +596,8 @@
           { id: 'tory-1', title: 'Dip Slow', album: 'Vault', url: './audio/tory-dip-slow.mp3' },
           { id: 'tory-2', title: "What's Gone Make You Love Me", album: 'Vault', url: './audio/tory-wgmy.mp3' },
           { id: 'tory-3', title: 'LUCKY', album: 'Vault', url: './audio/tory-lucky.mp3' },
-          { id: 'tory-4', title: 'I Wanna', album: 'Vault', url: './audio/tory-i-wanna.mp3' }
+          { id: 'tory-4', title: 'I Wanna', album: 'Vault', url: './audio/tory-i-wanna.mp3' },
+          { id: 'tory-5', title: 'The Dog Is Back', album: 'Vault', url: './audio/tory-dog-is-back.mp3' }
         ]
       },
       {
@@ -680,17 +606,17 @@
         era: 'Monster / Vault',
         artwork: './assets/future.png',
         tracks: [
-          { id: 'fut-1', title: 'Vault Session 01', album: 'Unreleased', url: './audio/future-01.mp3' },
-          { id: 'fut-2', title: 'Vault Session 02', album: 'Unreleased', url: './audio/future-02.mp3' }
+          { id: 'fut-1', title: 'Vault Track 01', album: 'Unreleased', url: './audio/future-01.mp3' },
+          { id: 'fut-2', title: 'Vault Track 02', album: 'Unreleased', url: './audio/future-02.mp3' }
         ]
       },
       {
-        id: 'meek-mill',
+        id: 'meek',
         name: 'Meek Mill',
         era: 'DC Vault',
         artwork: './assets/meek.png',
         tracks: [
-          { id: 'meek-1', title: 'Vault Session 01', album: 'Unreleased', url: './audio/meek-01.mp3' }
+          { id: 'meek-1', title: 'Vault Track 01', album: 'Unreleased', url: './audio/meek-01.mp3' }
         ]
       },
       {
@@ -704,21 +630,31 @@
       }
     ];
 
-    const STORAGE_KEY = 'vault_archive_state_v1';
     const audio = document.getElementById('audio');
+    const STORAGE_KEY = 'vault_archive_prefs_v2';
+    const LAST_PAGE_KEY = 'vault_last_page_url';
+
+    const currentUrl = window.location.href;
+    const prevSaved = sessionStorage.getItem(LAST_PAGE_KEY);
+    const externalReferrer = document.referrer && !document.referrer.startsWith(window.location.origin)
+      ? document.referrer
+      : null;
+    const lastExternalPage = externalReferrer || (prevSaved && prevSaved !== currentUrl ? prevSaved : null);
+    sessionStorage.setItem(LAST_PAGE_KEY, currentUrl);
 
     const state = {
-      artistIndex: 0,
-      playingArtistIndex: 0,
-      playingTrackIndex: 0,
+      currentArtist: 0,
+      playingArtist: 0,
+      playingTrack: 0,
       hasTrack: false,
       shuffle: false,
       repeat: false,
       filter: 'all',
-      search: '',
+      searchQuery: '',
       favorites: [],
       recentIds: [],
-      navStack: [{ view: 'home', artistIndex: 0 }]
+      viewStack: [{ view: 'home', artist: 0 }],
+      skipNextPop: false
     };
 
     try {
@@ -727,7 +663,7 @@
       if (Array.isArray(saved.recentIds)) state.recentIds = saved.recentIds;
     } catch (_) {}
 
-    function saveState() {
+    function savePrefs() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           favorites: state.favorites,
@@ -736,31 +672,33 @@
       } catch (_) {}
     }
 
-    function toAbsoluteUrl(path) {
+    function absUrl(path) {
       return new URL(path, window.location.href).href;
     }
 
-    function mimeFromUrl(url) {
-      const lower = url.split('?')[0].toLowerCase();
-      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
-      if (lower.endsWith('.webp')) return 'image/webp';
+    function artMime(url) {
+      const u = url.split('?')[0].toLowerCase();
+      if (u.endsWith('.jpg') || u.endsWith('.jpeg')) return 'image/jpeg';
+      if (u.endsWith('.webp')) return 'image/webp';
       return 'image/png';
     }
 
-    function syncMediaSession(artist, track) {
-      if (!('mediaSession' in navigator)) return;
-      const artUrl = toAbsoluteUrl(track.artwork || artist.artwork || './assets/logo.png');
-      const mime = mimeFromUrl(artUrl);
+    function applyControlCenterMetadata() {
+      if (!('mediaSession' in navigator) || !state.hasTrack) return;
+      const artist = ARTISTS[state.playingArtist];
+      const track = artist.tracks[state.playingTrack];
+      const art = absUrl(track.artwork || artist.artwork || './assets/logo.png');
+      const mime = artMime(art);
 
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
         artist: artist.name,
-        album: track.album || artist.era || 'Vault Archive',
+        album: track.album || artist.era || artist.name,
         artwork: [
-          { src: artUrl, sizes: '96x96', type: mime },
-          { src: artUrl, sizes: '192x192', type: mime },
-          { src: artUrl, sizes: '256x256', type: mime },
-          { src: artUrl, sizes: '512x512', type: mime }
+          { src: art, sizes: '96x96', type: mime },
+          { src: art, sizes: '192x192', type: mime },
+          { src: art, sizes: '256x256', type: mime },
+          { src: art, sizes: '512x512', type: mime }
         ]
       });
 
@@ -775,13 +713,20 @@
       });
     }
 
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
     function filteredArtists() {
-      const q = state.search.trim().toLowerCase();
-      return CATALOG.map((artist, idx) => ({ artist, idx })).filter(({ artist }) => {
-        const matchesQuery = !q ||
+      const q = state.searchQuery.trim().toLowerCase();
+      return ARTISTS.map((artist, idx) => ({ artist, idx })).filter(({ artist }) => {
+        const matchesQ = !q ||
           artist.name.toLowerCase().includes(q) ||
           artist.tracks.some(t => t.title.toLowerCase().includes(q));
-        if (!matchesQuery) return false;
+        if (!matchesQ) return false;
         if (state.filter === 'favorites') {
           return artist.tracks.some(t => state.favorites.includes(t.id));
         }
@@ -798,136 +743,139 @@
       trackEl.innerHTML = '';
       dotsEl.innerHTML = '';
 
-      CATALOG.forEach((artist, idx) => {
+      ARTISTS.forEach((artist, idx) => {
         const slide = document.createElement('div');
         slide.className = 'stage-slide';
         slide.innerHTML = `
           <img class="stage-art" src="${artist.artwork}" alt="${artist.name}" />
           <div>
-            <div class="stage-kicker">Swipe Artists · ${idx + 1} / ${CATALOG.length}</div>
+            <div class="stage-kicker">Swipe Artists · ${idx + 1} / ${ARTISTS.length}</div>
             <div class="stage-title">${artist.name}</div>
             <div class="stage-sub">${artist.era} · ${artist.tracks.length} tracks</div>
           </div>
         `;
-        slide.addEventListener('click', () => openArtistDetail(idx, true));
+        slide.onclick = () => openArtist(idx, true);
         trackEl.appendChild(slide);
 
         const dot = document.createElement('button');
-        dot.className = `dot ${idx === state.artistIndex ? 'active' : ''}`;
-        dot.setAttribute('aria-label', `Go to ${artist.name}`);
-        dot.addEventListener('click', () => setStageIndex(idx));
+        dot.className = `dot ${idx === state.currentArtist ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `Artist ${idx + 1}`);
+        dot.onclick = () => {
+          state.currentArtist = idx;
+          renderStage();
+          renderHome();
+        };
         dotsEl.appendChild(dot);
       });
 
-      trackEl.style.transform = `translate3d(-${state.artistIndex * 100}%, 0, 0)`;
+      trackEl.style.transform = `translate3d(-${state.currentArtist * 100}%, 0, 0)`;
     }
 
-    function setStageIndex(idx) {
-      state.artistIndex = (idx + CATALOG.length) % CATALOG.length;
-      renderStage();
-      renderArtistGrid();
-    }
+    function renderHome() {
+      document.getElementById('homeView').classList.add('active');
+      document.getElementById('detailView').classList.remove('active');
+      document.getElementById('titleEl').textContent = 'Artists';
+      document.getElementById('backBtn').hidden = state.viewStack.length <= 1 && !lastExternalPage;
+      document.getElementById('prevArtist').hidden = true;
+      document.getElementById('nextArtist').hidden = true;
 
-    function renderArtistGrid() {
-      const grid = document.getElementById('artistGrid');
       const list = filteredArtists();
-      grid.innerHTML = '';
+      document.getElementById('homeCount').textContent = `${list.length} artists`;
 
+      const grid = document.getElementById('artistGrid');
+      grid.innerHTML = '';
       list.forEach(({ artist, idx }) => {
-        const card = document.createElement('div');
-        card.className = `artist-card ${idx === state.artistIndex ? 'selected' : ''}`;
-        card.innerHTML = `
+        const el = document.createElement('div');
+        el.className = `card ${idx === state.currentArtist ? 'selected' : ''}`;
+        el.innerHTML = `
           <img src="${artist.artwork}" alt="${artist.name}" />
-          <div class="artist-card-name">${artist.name}</div>
-          <div class="artist-card-meta">${artist.tracks.length} tracks</div>
+          <div class="card-title">${artist.name}</div>
+          <div class="card-sub">${artist.tracks.length} tracks</div>
         `;
-        card.addEventListener('click', () => {
-          state.artistIndex = idx;
-          openArtistDetail(idx, true);
-        });
-        grid.appendChild(card);
+        el.onclick = () => openArtist(idx, true);
+        grid.appendChild(el);
       });
     }
 
     function renderDetail() {
-      const artist = CATALOG[state.artistIndex];
+      const artist = ARTISTS[state.currentArtist];
+      document.getElementById('homeView').classList.remove('active');
+      document.getElementById('detailView').classList.add('active');
+      document.getElementById('titleEl').textContent = artist.name;
+      document.getElementById('backBtn').hidden = false;
+      document.getElementById('prevArtist').hidden = false;
+      document.getElementById('nextArtist').hidden = false;
+      document.getElementById('artistCounter').textContent = `${state.currentArtist + 1} / ${ARTISTS.length}`;
+
       document.getElementById('detailArt').src = artist.artwork;
       document.getElementById('detailName').textContent = artist.name;
       document.getElementById('detailMeta').textContent = `${artist.era} · ${artist.tracks.length} tracks`;
 
-      const listEl = document.getElementById('trackList');
-      listEl.innerHTML = '';
-
-      const q = state.search.trim().toLowerCase();
+      const q = state.searchQuery.trim().toLowerCase();
+      const list = document.getElementById('trackList');
+      list.innerHTML = '';
       artist.tracks.forEach((track, tIdx) => {
         if (q && !track.title.toLowerCase().includes(q) && !artist.name.toLowerCase().includes(q)) return;
-        const isPlaying = state.hasTrack && state.playingArtistIndex === state.artistIndex && state.playingTrackIndex === tIdx;
+        const active = state.hasTrack && state.playingArtist === state.currentArtist && state.playingTrack === tIdx;
         const isFav = state.favorites.includes(track.id);
-
         const row = document.createElement('div');
-        row.className = `track-item ${isPlaying ? 'active' : ''}`;
+        row.className = `track ${active ? 'playing' : ''}`;
         row.innerHTML = `
-          <div class="track-idx">${isPlaying && !audio.paused ? '⏸' : tIdx + 1}</div>
-          <div class="track-meta">
-            <div class="track-name">${track.title}</div>
-            <div class="track-sub">${artist.name} · ${track.album}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;">${track.title}</div>
+            <div class="card-sub">${artist.name} · ${track.album}</div>
           </div>
           <button class="fav-btn" aria-label="Favorite">${isFav ? '♥' : '♡'}</button>
+          <div>${active && !audio.paused ? '⏸' : '▶'}</div>
         `;
-
-        row.addEventListener('click', (e) => {
+        row.onclick = (e) => {
           if (e.target.closest('.fav-btn')) return;
-          playTrack(state.artistIndex, tIdx);
-        });
-
-        row.querySelector('.fav-btn').addEventListener('click', () => {
+          playSong(state.currentArtist, tIdx);
+        };
+        row.querySelector('.fav-btn').onclick = () => {
           toggleFavorite(track.id);
           renderDetail();
-        });
-
-        listEl.appendChild(row);
+        };
+        list.appendChild(row);
       });
     }
 
-    function applyNavEntry(entry) {
-      const homeView = document.getElementById('homeView');
-      const detailView = document.getElementById('detailView');
-      const backBtn = document.getElementById('backBtn');
-      const headerTitle = document.getElementById('headerTitle');
-
-      if (entry.view === 'detail') {
-        state.artistIndex = entry.artistIndex;
-        homeView.classList.remove('active');
-        detailView.classList.add('active');
-        backBtn.hidden = state.navStack.length <= 1;
-        headerTitle.textContent = CATALOG[state.artistIndex].name;
-        renderDetail();
-      } else {
-        homeView.classList.add('active');
-        detailView.classList.remove('active');
-        backBtn.hidden = true;
-        headerTitle.textContent = 'Vault Archive';
-        renderStage();
-        renderArtistGrid();
-      }
-    }
-
-    function openArtistDetail(idx, push = true) {
-      state.artistIndex = (idx + CATALOG.length) % CATALOG.length;
-      const entry = { view: 'detail', artistIndex: state.artistIndex };
+    function openArtist(idx, push = true) {
+      state.currentArtist = (idx + ARTISTS.length) % ARTISTS.length;
+      const entry = { view: 'detail', artist: state.currentArtist };
       if (push) {
-        state.navStack.push(entry);
-        history.pushState({ depth: state.navStack.length }, '', `#${CATALOG[state.artistIndex].id}`);
+        state.viewStack.push(entry);
+        history.pushState(entry, '', `#artist-${ARTISTS[state.currentArtist].id}`);
+      } else if (state.viewStack.length) {
+        state.viewStack[state.viewStack.length - 1] = entry;
       }
-      applyNavEntry(entry);
+      renderStage();
+      renderDetail();
     }
 
-    function goBack() {
-      if (state.navStack.length > 1) {
-        state.navStack.pop();
-        applyNavEntry(state.navStack[state.navStack.length - 1]);
+    function goToLastPage() {
+      if (state.viewStack.length > 1) {
+        state.viewStack.pop();
+        const prev = state.viewStack[state.viewStack.length - 1];
+        state.currentArtist = prev.artist || 0;
+        state.skipNextPop = true;
+        history.back();
+        if (prev.view === 'detail') {
+          renderStage();
+          renderDetail();
+        } else {
+          renderStage();
+          renderHome();
+        }
+        return;
+      }
+      if (lastExternalPage) {
+        window.location.href = lastExternalPage;
+      } else if (window.history.length > 1) {
+        window.history.back();
       } else {
-        applyNavEntry({ view: 'home', artistIndex: state.artistIndex });
+        renderStage();
+        renderHome();
       }
     }
 
@@ -935,33 +883,29 @@
       const i = state.favorites.indexOf(trackId);
       if (i >= 0) state.favorites.splice(i, 1);
       else state.favorites.push(trackId);
-      saveState();
-      updateSheetFavLabel();
+      savePrefs();
+      syncSheetFavButton();
     }
 
-    function updateSheetFavLabel() {
-      const artist = CATALOG[state.playingArtistIndex];
-      const track = artist?.tracks[state.playingTrackIndex];
+    function syncSheetFavButton() {
+      const track = ARTISTS[state.playingArtist]?.tracks[state.playingTrack];
       const btn = document.getElementById('sheetFavBtn');
       if (!track) return;
       btn.textContent = state.favorites.includes(track.id) ? '♥ Saved' : '♡ Save';
     }
 
-    function playTrack(artistIdx, trackIdx) {
-      const artist = CATALOG[artistIdx];
+    function playSong(aIdx, tIdx) {
+      const artist = ARTISTS[aIdx];
       const len = artist.tracks.length;
-      const wrapped = ((trackIdx % len) + len) % len;
+      const wrapped = ((tIdx % len) + len) % len;
       const track = artist.tracks[wrapped];
 
-      state.playingArtistIndex = artistIdx;
-      state.playingTrackIndex = wrapped;
+      state.playingArtist = aIdx;
+      state.playingTrack = wrapped;
       state.hasTrack = true;
 
       state.recentIds = [track.id, ...state.recentIds.filter(id => id !== track.id)].slice(0, 30);
-      saveState();
-
-      audio.src = track.url;
-      audio.play().catch(() => {});
+      savePrefs();
 
       const art = track.artwork || artist.artwork || './assets/logo.png';
       document.getElementById('miniArt').src = art;
@@ -971,31 +915,128 @@
       document.getElementById('sheetTitle').textContent = track.title;
       document.getElementById('sheetArtist').textContent = artist.name;
 
-      updateSheetFavLabel();
-      syncMediaSession(artist, track);
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+      syncSheetFavButton();
+      applyControlCenterMetadata();
+      audio.src = absUrl(track.url);
+      audio.play().catch(() => {});
     }
 
     function stepTrack(delta) {
       if (!state.hasTrack) return;
-      const artist = CATALOG[state.playingArtistIndex];
-      if (state.shuffle && artist.tracks.length > 1) {
-        let next = Math.floor(Math.random() * artist.tracks.length);
-        if (next === state.playingTrackIndex) next = (next + 1) % artist.tracks.length;
-        playTrack(state.playingArtistIndex, next);
+      const tracks = ARTISTS[state.playingArtist].tracks;
+      if (state.shuffle && tracks.length > 1) {
+        let next = Math.floor(Math.random() * tracks.length);
+        if (next === state.playingTrack) next = (next + 1) % tracks.length;
+        playSong(state.playingArtist, next);
       } else {
-        playTrack(state.playingArtistIndex, state.playingTrackIndex + delta);
+        playSong(state.playingArtist, state.playingTrack + delta);
       }
     }
 
-    function formatTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
+    function togglePlay() {
+      if (!state.hasTrack) return playSong(state.currentArtist, 0);
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
     }
 
-    // Stage swipe gesture
+    audio.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('miniFill').style.width = `${pct}%`;
+      document.getElementById('scrubber').value = String(pct);
+      document.getElementById('curTime').textContent = fmtTime(audio.currentTime);
+      document.getElementById('durTime').textContent = fmtTime(audio.duration);
+    });
+
+    audio.addEventListener('playing', () => {
+      applyControlCenterMetadata();
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'playing';
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          navigator.mediaSession.setPositionState?.({
+            duration: audio.duration,
+            playbackRate: audio.playbackRate || 1,
+            position: audio.currentTime || 0
+          });
+        }
+      }
+      document.getElementById('playBtn').textContent = '⏸';
+      document.getElementById('sheetPlay').textContent = '⏸';
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    });
+
+    audio.addEventListener('pause', () => {
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+      document.getElementById('playBtn').textContent = '▶';
+      document.getElementById('sheetPlay').textContent = '▶';
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    });
+
+    audio.addEventListener('ended', () => {
+      if (!state.repeat) stepTrack(1);
+    });
+
+    document.getElementById('scrubber').addEventListener('input', (e) => {
+      if (!Number.isFinite(audio.duration)) return;
+      audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
+    });
+
+    document.getElementById('backBtn').onclick = goToLastPage;
+    document.getElementById('prevArtist').onclick = () => openArtist(state.currentArtist - 1, false);
+    document.getElementById('nextArtist').onclick = () => openArtist(state.currentArtist + 1, false);
+    document.getElementById('playAllBtn').onclick = () => playSong(state.currentArtist, 0);
+    document.getElementById('shuffleAllBtn').onclick = () => {
+      state.shuffle = true;
+      document.getElementById('shuffleBtn').classList.add('toggled');
+      playSong(state.currentArtist, Math.floor(Math.random() * ARTISTS[state.currentArtist].tracks.length));
+    };
+
+    document.getElementById('prevBtn').onclick = () => stepTrack(-1);
+    document.getElementById('nextBtn').onclick = () => stepTrack(1);
+    document.getElementById('playBtn').onclick = togglePlay;
+    document.getElementById('sheetPrev').onclick = () => stepTrack(-1);
+    document.getElementById('sheetNext').onclick = () => stepTrack(1);
+    document.getElementById('sheetPlay').onclick = togglePlay;
+
+    document.getElementById('shuffleBtn').onclick = (e) => {
+      state.shuffle = !state.shuffle;
+      e.currentTarget.classList.toggle('toggled', state.shuffle);
+    };
+
+    document.getElementById('repeatBtn').onclick = (e) => {
+      state.repeat = !state.repeat;
+      audio.loop = state.repeat;
+      e.currentTarget.classList.toggle('toggled', state.repeat);
+    };
+
+    const sheet = document.getElementById('sheet');
+    document.getElementById('miniMeta').onclick = () => sheet.classList.add('open');
+    document.getElementById('miniArt').onclick = () => sheet.classList.add('open');
+    document.getElementById('closeSheet').onclick = () => sheet.classList.remove('open');
+
+    document.getElementById('sheetFavBtn').onclick = () => {
+      const track = ARTISTS[state.playingArtist]?.tracks[state.playingTrack];
+      if (!track) return;
+      toggleFavorite(track.id);
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    };
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+      else renderHome();
+    });
+
+    document.querySelectorAll('.pill').forEach((pill) => {
+      pill.onclick = () => {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        state.filter = pill.dataset.filter;
+        renderHome();
+      };
+    });
+
+    // Stage horizontal swipe carousel
     const stage = document.getElementById('artistStage');
     const stageTrack = document.getElementById('stageTrack');
     let stageStartX = 0;
@@ -1012,7 +1053,7 @@
     stage.addEventListener('touchmove', (e) => {
       if (!stageDragging) return;
       stageDeltaX = e.touches[0].clientX - stageStartX;
-      const pct = -(state.artistIndex * 100) + (stageDeltaX / stage.clientWidth) * 100;
+      const pct = -(state.currentArtist * 100) + (stageDeltaX / stage.clientWidth) * 100;
       stageTrack.style.transform = `translate3d(${pct}%, 0, 0)`;
     }, { passive: true });
 
@@ -1020,139 +1061,61 @@
       if (!stageDragging) return;
       stageDragging = false;
       stageTrack.classList.remove('dragging');
-      if (Math.abs(stageDeltaX) > 65) {
-        setStageIndex(state.artistIndex + (stageDeltaX < 0 ? 1 : -1));
-      } else {
-        renderStage();
+      if (Math.abs(stageDeltaX) > 60) {
+        state.currentArtist = (state.currentArtist + (stageDeltaX < 0 ? 1 : -1) + ARTISTS.length) % ARTISTS.length;
       }
+      renderStage();
+      renderHome();
     });
 
-    // Edge swipe right to go back from artist detail
-    let docStartX = 0;
-    let docStartY = 0;
-    document.addEventListener('touchstart', (e) => {
-      docStartX = e.touches[0].clientX;
-      docStartY = e.touches[0].clientY;
+    // Document swipe: left-edge swipe right = last page; inside detail, swipe left/right = switch artists
+    let sx = 0, sy = 0;
+    const appEl = document.getElementById('app');
+    appEl.addEventListener('touchstart', (e) => {
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
     }, { passive: true });
 
-    document.addEventListener('touchend', (e) => {
+    appEl.addEventListener('touchend', (e) => {
       const t = e.changedTouches[0];
-      const dx = t.clientX - docStartX;
-      const dy = t.clientY - docStartY;
-      if (docStartX < 48 && dx > 90 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if (document.getElementById('nowPlayingSheet').classList.contains('open')) {
-          document.getElementById('nowPlayingSheet').classList.remove('open');
-        } else if (document.getElementById('detailView').classList.contains('active')) {
-          goBack();
-        }
-      }
-    }, { passive: true });
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) < 75 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
 
-    // Controls
-    document.getElementById('backBtn').addEventListener('click', goBack);
-    document.getElementById('prevArtistBtn').addEventListener('click', () => openArtistDetail(state.artistIndex - 1, false));
-    document.getElementById('nextArtistBtn').addEventListener('click', () => openArtistDetail(state.artistIndex + 1, false));
-    document.getElementById('playAllBtn').addEventListener('click', () => playTrack(state.artistIndex, 0));
-    document.getElementById('shuffleAllBtn').addEventListener('click', () => {
-      state.shuffle = true;
-      document.getElementById('shuffleBtn').classList.add('toggled');
-      playTrack(state.artistIndex, Math.floor(Math.random() * CATALOG[state.artistIndex].tracks.length));
-    });
-
-    const togglePlay = () => {
-      if (!state.hasTrack) {
-        playTrack(state.artistIndex, 0);
+      if (sheet.classList.contains('open')) {
+        if (dx > 0 && sx < 64) sheet.classList.remove('open');
         return;
       }
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
-    };
 
-    document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
-    document.getElementById('sheetPlayBtn').addEventListener('click', togglePlay);
-    document.getElementById('miniPrevBtn').addEventListener('click', () => stepTrack(-1));
-    document.getElementById('sheetPrevBtn').addEventListener('click', () => stepTrack(-1));
-    document.getElementById('miniNextBtn').addEventListener('click', () => stepTrack(1));
-    document.getElementById('sheetNextBtn').addEventListener('click', () => stepTrack(1));
+      if (document.getElementById('detailView').classList.contains('active')) {
+        if (dx > 0 && sx < 56) goToLastPage();
+        else if (dx > 0) openArtist(state.currentArtist - 1, false);
+        else openArtist(state.currentArtist + 1, false);
+      } else if (dx > 0 && sx < 48) {
+        goToLastPage();
+      }
+    }, { passive: true });
 
-    const openSheet = () => document.getElementById('nowPlayingSheet').classList.add('open');
-    const closeSheet = () => document.getElementById('nowPlayingSheet').classList.remove('open');
-    document.getElementById('miniMeta').addEventListener('click', openSheet);
-    document.getElementById('miniArt').addEventListener('click', openSheet);
-    document.getElementById('queueToggleBtn').addEventListener('click', openSheet);
-    document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
-
-    document.getElementById('sheetFavBtn').addEventListener('click', () => {
-      const track = CATALOG[state.playingArtistIndex]?.tracks[state.playingTrackIndex];
-      if (!track) return;
-      toggleFavorite(track.id);
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
+    window.addEventListener('popstate', (e) => {
+      if (state.skipNextPop) {
+        state.skipNextPop = false;
+        return;
+      }
+      if (e.state?.view === 'detail') {
+        state.currentArtist = e.state.artist ?? 0;
+        state.viewStack = [{ view: 'home', artist: 0 }, { view: 'detail', artist: state.currentArtist }];
+        renderStage();
+        renderDetail();
+      } else {
+        state.viewStack = [{ view: 'home', artist: 0 }];
+        renderStage();
+        renderHome();
+      }
     });
 
-    document.getElementById('shuffleBtn').addEventListener('click', (e) => {
-      state.shuffle = !state.shuffle;
-      e.currentTarget.classList.toggle('toggled', state.shuffle);
-    });
-
-    document.getElementById('repeatBtn').addEventListener('click', (e) => {
-      state.repeat = !state.repeat;
-      audio.loop = state.repeat;
-      e.currentTarget.classList.toggle('toggled', state.repeat);
-    });
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      state.search = e.target.value;
-      renderArtistGrid();
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
-
-    document.querySelectorAll('.pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        state.filter = pill.dataset.filter;
-        renderArtistGrid();
-      });
-    });
-
-    const scrubber = document.getElementById('scrubber');
-    scrubber.addEventListener('input', () => {
-      if (!Number.isFinite(audio.duration)) return;
-      audio.currentTime = (Number(scrubber.value) / 100) * audio.duration;
-    });
-
-    audio.addEventListener('timeupdate', () => {
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      const pct = (audio.currentTime / audio.duration) * 100;
-      document.getElementById('miniProgressFill').style.width = `${pct}%`;
-      scrubber.value = String(pct);
-      document.getElementById('currentTimeLabel').textContent = formatTime(audio.currentTime);
-      document.getElementById('durationLabel').textContent = formatTime(audio.duration);
-    });
-
-    audio.addEventListener('play', () => {
-      document.getElementById('miniPlayBtn').textContent = '⏸';
-      document.getElementById('sheetPlayBtn').textContent = '⏸';
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
-
-    audio.addEventListener('pause', () => {
-      document.getElementById('miniPlayBtn').textContent = '▶';
-      document.getElementById('sheetPlayBtn').textContent = '▶';
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-      if (document.getElementById('detailView').classList.contains('active')) renderDetail();
-    });
-
-    audio.addEventListener('ended', () => {
-      if (!state.repeat) stepTrack(1);
-    });
-
-    window.addEventListener('popstate', goBack);
-
+    history.replaceState({ view: 'home', artist: 0 }, '', window.location.pathname + window.location.search);
     renderStage();
-    renderArtistGrid();
-    history.replaceState({ depth: 1 }, '', window.location.pathname);
+    renderHome();
   </script>
 </body>
 </html>
