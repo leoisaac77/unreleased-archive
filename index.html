@@ -1400,6 +1400,746 @@ $("search").addEventListener("input", event => {
   renderArtists(results);
 });
 
+/* ==========================================
+   UNRELEASED ARCHIVE — PERSONAL FEATURES
+   Profiles · Likes · Playlists · Library
+   ========================================== */
+
+(function addArchiveFeatures() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .personal-nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 24px}
+    .personal-nav button,.feature-btn{
+      border:1px solid rgba(168,117,255,.3);background:rgba(168,117,255,.12);
+      color:#f8f7ff;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600
+    }
+    .personal-nav button:hover,.feature-btn:hover{background:rgba(168,117,255,.25)}
+    .personal-area{display:none;margin:24px 0;padding:20px;
+      border:1px solid rgba(168,117,255,.25);border-radius:16px;
+      background:rgba(15,10,26,.88)}
+    .personal-area.open{display:block}
+    .personal-area h2{margin:0 0 8px;font-size:23px}
+    .personal-area p{color:#a19bad;font-size:13px}
+    .personal-input{width:100%;padding:12px;border-radius:10px;
+      border:1px solid rgba(168,117,255,.3);background:#100c1b;color:white;margin:8px 0}
+    .feature-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    .feature-list{display:grid;gap:10px;margin-top:16px}
+    .feature-item{display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:13px;background:rgba(168,117,255,.08);border:1px solid rgba(168,117,255,.15);
+      border-radius:12px;min-width:0}
+    .feature-item strong{display:block;overflow-wrap:anywhere}
+    .feature-item small{color:#a19bad}
+    .feature-item button{flex-shrink:0}
+    .track-feature-actions{display:flex;gap:7px;margin-left:auto}
+    .track-feature-actions button{border:1px solid rgba(168,117,255,.25);
+      background:rgba(168,117,255,.12);color:#f8f7ff;border-radius:8px;
+      padding:7px 9px;font-size:12px}
+    .search-results{margin:18px 0}
+    .search-results h3{font-size:17px;margin:18px 0 10px}
+    .profile-edit{display:flex;gap:8px;flex-wrap:wrap}
+    .profile-edit input{flex:1;min-width:160px}
+    .feature-message{color:#91dfff;font-size:13px;margin-top:12px;white-space:pre-wrap}
+    @media(max-width:640px){
+      .feature-item{align-items:flex-start}
+      .track-feature-actions{flex-wrap:wrap}
+    }
+  `;
+  document.head.appendChild(style);
+
+  const home = $("home");
+  const subtitle = home.querySelector(".subtitle");
+
+  subtitle.insertAdjacentHTML("afterend", `
+    <div class="personal-nav">
+      <button onclick="showPersonalArea('profile')">My Profile</button>
+      <button onclick="showPersonalArea('likes')">Liked Songs</button>
+      <button onclick="showPersonalArea('playlists')">Playlists</button>
+      <button onclick="showPersonalArea('library')">My Library</button>
+    </div>
+
+    <section class="personal-area" id="personalProfile">
+      <h2>My Profile</h2>
+      <p>Customize your UNRELEASED ARCHIVE account.</p>
+      <div id="profileSignedOut">Sign in to manage your personal profile.</div>
+      <div id="profileSignedIn" class="admin-hidden">
+        <div class="profile-edit">
+          <input class="personal-input" id="displayNameInput"
+            placeholder="Your display name" maxlength="40">
+          <button class="feature-btn" onclick="saveArchiveProfile()">Save Profile</button>
+        </div>
+        <div class="feature-message" id="profileMessage"></div>
+      </div>
+    </section>
+
+    <section class="personal-area" id="personalLikes">
+      <h2>Liked Songs</h2>
+      <p>Your favorite tracks, all in one place.</p>
+      <div class="feature-list" id="likedSongsList"></div>
+    </section>
+
+    <section class="personal-area" id="personalPlaylists">
+      <h2>Your Playlists</h2>
+      <p>Create and organize your own music collections.</p>
+      <div class="feature-row">
+        <input class="personal-input" id="newPlaylistName"
+          placeholder="New playlist name" maxlength="60">
+        <button class="feature-btn" onclick="createArchivePlaylist()">Create Playlist</button>
+      </div>
+      <div class="feature-message" id="playlistMessage"></div>
+      <div class="feature-list" id="playlistsList"></div>
+    </section>
+
+    <section class="personal-area" id="personalLibrary">
+      <h2>My Library</h2>
+      <p>Save artists and songs to your personal collection.</p>
+      <div class="feature-list" id="personalLibraryList"></div>
+    </section>
+
+    <div class="search-results" id="advancedSearchResults" style="display:none">
+      <h2 class="section-title">Search Results</h2>
+      <div id="advancedSearchList" class="feature-list"></div>
+    </div>
+  `);
+
+  let personalUser = null;
+  let personalPlaylists = [];
+  let personalLikes = [];
+  let personalLibrary = [];
+
+  window.showPersonalArea = function(name) {
+    document.querySelectorAll(".personal-area").forEach(area =>
+      area.classList.remove("open")
+    );
+
+    const target = $("personal" + name.charAt(0).toUpperCase() + name.slice(1));
+    if (!target) return;
+
+    target.classList.add("open");
+
+    if (!personalUser) {
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+
+    if (name === "profile") loadArchiveProfile();
+    if (name === "likes") loadArchiveLikes();
+    if (name === "playlists") loadArchivePlaylists();
+    if (name === "library") loadArchiveLibrary();
+
+    target.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+
+  function featureMessage(id, message) {
+    const el = $(id);
+    if (el) el.textContent = message;
+  }
+
+  function requirePersonalUser() {
+    if (personalUser) return true;
+
+    $("accountPanel").classList.add("open");
+    setAccountMessage("Please sign in to use your personal music features.");
+    $("accountEmail").focus();
+    return false;
+  }
+
+  function findSong(id) {
+    return allSongs.find(song => String(song.id) === String(id));
+  }
+
+  function findArtist(id) {
+    return allArtists.find(artist => String(artist.id) === String(id));
+  }
+
+  function artistForSong(song) {
+    return findArtist(song.artist_id);
+  }
+
+  function makeFeatureItem(title, subtitle, buttons = []) {
+    const item = document.createElement("div");
+    item.className = "feature-item";
+
+    const info = document.createElement("div");
+    info.style.minWidth = "0";
+
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+
+    const detail = document.createElement("small");
+    detail.textContent = subtitle || "";
+
+    info.append(heading, detail);
+    item.appendChild(info);
+
+    buttons.forEach(({label, action}) => {
+      const button = document.createElement("button");
+      button.className = "feature-btn";
+      button.textContent = label;
+      button.addEventListener("click", action);
+      item.appendChild(button);
+    });
+
+    return item;
+  }
+
+  async function refreshPersonalData() {
+    const {data} = await db.auth.getSession();
+    personalUser = data.session?.user || null;
+
+    $("profileSignedOut").style.display = personalUser ? "none" : "block";
+    $("profileSignedIn").classList.toggle("admin-hidden", !personalUser);
+
+    if (!personalUser) {
+      personalLikes = [];
+      personalPlaylists = [];
+      personalLibrary = [];
+      return;
+    }
+
+    await Promise.all([
+      loadArchiveProfile(),
+      loadArchiveLikes(),
+      loadArchivePlaylists(),
+      loadArchiveLibrary()
+    ]);
+  }
+
+  async function loadArchiveProfile() {
+    if (!requirePersonalUser()) return;
+
+    const {data, error} = await db.from("profiles")
+      .select("display_name")
+      .eq("id", personalUser.id)
+      .maybeSingle();
+
+    if (error) {
+      featureMessage("profileMessage", error.message);
+      return;
+    }
+
+    $("displayNameInput").value = data?.display_name || "";
+  }
+
+  window.saveArchiveProfile = async function() {
+    if (!requirePersonalUser()) return;
+
+    const displayName = $("displayNameInput").value.trim();
+
+    if (displayName.length > 40) {
+      return featureMessage("profileMessage", "Your display name is too long.");
+    }
+
+    const {error} = await db.from("profiles").upsert({
+      id: personalUser.id,
+      display_name: displayName,
+      updated_at: new Date().toISOString()
+    }, {onConflict:"id"});
+
+    featureMessage(
+      "profileMessage",
+      error ? error.message : "Your profile has been saved."
+    );
+  };
+
+  async function loadArchiveLikes() {
+    if (!requirePersonalUser()) return;
+
+    const {data, error} = await db.from("user_likes")
+      .select("song_id")
+      .eq("user_id", personalUser.id);
+
+    const list = $("likedSongsList");
+    list.innerHTML = "";
+
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+
+    personalLikes = data || [];
+
+    if (!personalLikes.length) {
+      list.innerHTML = '<div class="empty">You haven’t liked any songs yet.</div>';
+      return;
+    }
+
+    personalLikes.forEach(like => {
+      const song = findSong(like.song_id);
+      if (!song) return;
+
+      const artist = artistForSong(song);
+
+      list.appendChild(makeFeatureItem(
+        getSongTitle(song),
+        `${artist?.name || "Unknown artist"} · ${song.era || "Unsorted"}`,
+        [
+          {label:"Play",action:() => playPersonalSong(song)},
+          {label:"Unlike",action:() => toggleSongLike(song)}
+        ]
+      ));
+    });
+  }
+
+  window.toggleSongLike = async function(song) {
+    if (!requirePersonalUser()) return;
+
+    const alreadyLiked = personalLikes.some(
+      item => String(item.song_id) === String(song.id)
+    );
+
+    let result;
+
+    if (alreadyLiked) {
+      result = await db.from("user_likes")
+        .delete()
+        .eq("user_id", personalUser.id)
+        .eq("song_id", song.id);
+    } else {
+      result = await db.from("user_likes")
+        .insert({
+          user_id: personalUser.id,
+          song_id: song.id
+        });
+    }
+
+    if (result.error) {
+      alert("Couldn't update your likes: " + result.error.message);
+      return;
+    }
+
+    await loadArchiveLikes();
+  };
+
+  async function loadArchivePlaylists() {
+    if (!requirePersonalUser()) return;
+
+    const {data, error} = await db.from("playlists")
+      .select("*")
+      .eq("user_id", personalUser.id)
+      .order("created_at", {ascending:false});
+
+    const list = $("playlistsList");
+    list.innerHTML = "";
+
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+
+    personalPlaylists = data || [];
+
+    if (!personalPlaylists.length) {
+      list.innerHTML = '<div class="empty">You haven’t created a playlist yet.</div>';
+      return;
+    }
+
+    for (const playlist of personalPlaylists) {
+      const {count} = await db.from("playlist_songs")
+        .select("*", {count:"exact",head:true})
+        .eq("playlist_id", playlist.id);
+
+      list.appendChild(makeFeatureItem(
+        playlist.name,
+        `${count ?? 0} songs`,
+        [
+          {label:"Open",action:() => openArchivePlaylist(playlist)},
+          {label:"Rename",action:() => renameArchivePlaylist(playlist)},
+          {label:"Delete",action:() => deleteArchivePlaylist(playlist)}
+        ]
+      ));
+    }
+  }
+
+  window.createArchivePlaylist = async function() {
+    if (!requirePersonalUser()) return;
+
+    const name = $("newPlaylistName").value.trim();
+
+    if (!name) {
+      return featureMessage("playlistMessage", "Enter a playlist name first.");
+    }
+
+    const {error} = await db.from("playlists").insert({
+      user_id: personalUser.id,
+      name
+    });
+
+    if (error) {
+      featureMessage("playlistMessage", error.message);
+      return;
+    }
+
+    $("newPlaylistName").value = "";
+    featureMessage("playlistMessage", "Playlist created!");
+    await loadArchivePlaylists();
+  };
+
+  async function renameArchivePlaylist(playlist) {
+    const name = prompt("Enter the new playlist name:", playlist.name);
+    if (!name || !name.trim()) return;
+
+    const {error} = await db.from("playlists")
+      .update({name:name.trim()})
+      .eq("id", playlist.id)
+      .eq("user_id", personalUser.id);
+
+    if (error) return alert(error.message);
+
+    await loadArchivePlaylists();
+  }
+
+  async function deleteArchivePlaylist(playlist) {
+    if (!confirm(`Delete "${playlist.name}"?`)) return;
+
+    const {error} = await db.from("playlists")
+      .delete()
+      .eq("id", playlist.id)
+      .eq("user_id", personalUser.id);
+
+    if (error) return alert(error.message);
+
+    await loadArchivePlaylists();
+  }
+
+  async function openArchivePlaylist(playlist) {
+    const list = $("playlistsList");
+    list.innerHTML = "";
+
+    const {data, error} = await db.from("playlist_songs")
+      .select("song_id")
+      .eq("playlist_id", playlist.id);
+
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = playlist.name;
+    list.appendChild(heading);
+
+    const back = document.createElement("button");
+    back.className = "feature-btn";
+    back.textContent = "Back to Playlists";
+    back.onclick = loadArchivePlaylists;
+    list.appendChild(back);
+
+    if (!data?.length) {
+      list.insertAdjacentHTML("beforeend",
+        '<div class="empty">This playlist is empty. Add songs from the archive.</div>');
+      return;
+    }
+
+    data.forEach(entry => {
+      const song = findSong(entry.song_id);
+      if (!song) return;
+
+      list.appendChild(makeFeatureItem(
+        getSongTitle(song),
+        artistForSong(song)?.name || "Unknown artist",
+        [
+          {label:"Play",action:() => playPersonalSong(song)},
+          {label:"Remove",action:() => removeSongFromPlaylist(playlist,song)}
+        ]
+      ));
+    });
+  }
+
+  async function removeSongFromPlaylist(playlist, song) {
+    const {error} = await db.from("playlist_songs")
+      .delete()
+      .eq("playlist_id", playlist.id)
+      .eq("song_id", song.id);
+
+    if (error) return alert(error.message);
+
+    await openArchivePlaylist(playlist);
+  }
+
+  window.addSongToPlaylist = async function(song) {
+    if (!requirePersonalUser()) return;
+
+    await loadArchivePlaylists();
+
+    if (!personalPlaylists.length) {
+      showPersonalArea("playlists");
+      return alert("Create a playlist first.");
+    }
+
+    const choices = personalPlaylists
+      .map((playlist,index) => `${index + 1}. ${playlist.name}`)
+      .join("\n");
+
+    const answer = prompt("Choose a playlist number:\n" + choices);
+    if (answer === null) return;
+
+    const index = Number(answer) - 1;
+    const playlist = personalPlaylists[index];
+
+    if (!playlist) return alert("That playlist number isn't valid.");
+
+    const {error} = await db.from("playlist_songs").insert({
+      playlist_id: playlist.id,
+      song_id: song.id
+    });
+
+    if (error) {
+      alert("Couldn't add the song: " + error.message);
+      return;
+    }
+
+    alert(`Added "${getSongTitle(song)}" to ${playlist.name}.`);
+  };
+
+  async function loadArchiveLibrary() {
+    if (!requirePersonalUser()) return;
+
+    const {data, error} = await db.from("user_library")
+      .select("*")
+      .eq("user_id", personalUser.id)
+      .order("created_at", {ascending:false});
+
+    const list = $("personalLibraryList");
+    list.innerHTML = "";
+
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+
+    personalLibrary = data || [];
+
+    if (!personalLibrary.length) {
+      list.innerHTML = '<div class="empty">Your personal library is empty. Save an artist or song to get started.</div>';
+      return;
+    }
+
+    personalLibrary.forEach(item => {
+      const isSong = item.item_type === "song";
+      const song = isSong ? findSong(item.song_id) : null;
+      const artist = isSong ? artistForSong(song) : findArtist(item.artist_id);
+
+      if (isSong && !song) return;
+      if (!isSong && !artist) return;
+
+      list.appendChild(makeFeatureItem(
+        isSong ? getSongTitle(song) : artist.name,
+        isSong ? `Song · ${artist?.name || "Unknown artist"}` : "Artist",
+        [
+          ...(isSong ? [{label:"Play",action:() => playPersonalSong(song)}] : [
+            {label:"Open",action:() => openArtist(artist)}
+          ]),
+          {label:"Remove",action:() => removeFromArchiveLibrary(item)}
+        ]
+      ));
+    });
+  }
+
+  window.saveSongToLibrary = async function(song) {
+    if (!requirePersonalUser()) return;
+
+    const {error} = await db.from("user_library").insert({
+      user_id: personalUser.id,
+      item_type:"song",
+      song_id:song.id,
+      artist_id:null
+    });
+
+    if (error) {
+      if (error.code === "23505") return alert("This song is already in your library.");
+      return alert(error.message);
+    }
+
+    await loadArchiveLibrary();
+    alert("Song saved to your library!");
+  };
+
+  window.saveArtistToLibrary = async function(artist) {
+    if (!requirePersonalUser()) return;
+
+    const {error} = await db.from("user_library").insert({
+      user_id: personalUser.id,
+      item_type:"artist",
+      song_id:null,
+      artist_id:artist.id
+    });
+
+    if (error) {
+      if (error.code === "23505") return alert("This artist is already in your library.");
+      return alert(error.message);
+    }
+
+    await loadArchiveLibrary();
+    alert("Artist saved to your library!");
+  };
+
+  async function removeFromArchiveLibrary(item) {
+    const {error} = await db.from("user_library")
+      .delete()
+      .eq("id", item.id)
+      .eq("user_id", personalUser.id);
+
+    if (error) return alert(error.message);
+
+    await loadArchiveLibrary();
+  }
+
+  function playPersonalSong(song) {
+    const artist = artistForSong(song);
+    if (!artist) return alert("Artist information isn't available.");
+
+    const tracks = allSongs.filter(item =>
+      String(item.artist_id) === String(song.artist_id) &&
+      String(item.era || "Unsorted Projects") ===
+      String(song.era || "Unsorted Projects")
+    );
+
+    currentArtist = artist;
+    currentTracks = tracks;
+    currentProjectName = song.era || "Unsorted Projects";
+    currentProjectCover = imageForSong(song) || imageForArtist(artist);
+
+    const index = tracks.findIndex(item => String(item.id) === String(song.id));
+    playSong(song, index, currentProjectCover);
+  }
+
+  // Add like and playlist controls to the existing track list.
+  const originalRenderTrackList = renderTrackList;
+
+  window.renderTrackList = function(cover) {
+    originalRenderTrackList(cover);
+
+    const rows = $("trackList").querySelectorAll(".track");
+
+    rows.forEach((row,index) => {
+      const song = currentTracks[index];
+      if (!song) return;
+
+      const actions = document.createElement("div");
+      actions.className = "track-feature-actions";
+
+      const like = document.createElement("button");
+      like.textContent = "♡ Like";
+      like.title = "Add to Liked Songs";
+      like.addEventListener("click", event => {
+        event.stopPropagation();
+        toggleSongLike(song);
+      });
+
+      const playlist = document.createElement("button");
+      playlist.textContent = "+ Playlist";
+      playlist.addEventListener("click", event => {
+        event.stopPropagation();
+        addSongToPlaylist(song);
+      });
+
+      const save = document.createElement("button");
+      save.textContent = "Save";
+      save.addEventListener("click", event => {
+        event.stopPropagation();
+        saveSongToLibrary(song);
+      });
+
+      actions.append(like,playlist,save);
+      row.appendChild(actions);
+    });
+  };
+
+  // The original declaration is wrapped so the archive's existing
+  // artist and project navigation continues to work.
+  const originalOpenArtist = openArtist;
+
+  window.openArtist = function(artist) {
+    originalOpenArtist(artist);
+
+    const meta = document.querySelector("#artistPage .album-meta");
+    if (!meta || $("saveCurrentArtist")) return;
+
+    const button = document.createElement("button");
+    button.id = "saveCurrentArtist";
+    button.className = "action-pill action-secondary";
+    button.style.marginTop = "14px";
+    button.textContent = "＋ Save to My Library";
+    button.onclick = () => saveArtistToLibrary(artist);
+    meta.appendChild(button);
+  };
+
+  // Search across artists, songs, and eras without replacing
+  // the original archive search.
+  $("search").addEventListener("input", event => {
+    const query = normalize(event.target.value);
+    const results = $("advancedSearchResults");
+    const list = $("advancedSearchList");
+
+    if (!query) {
+      results.style.display = "none";
+      $("artistGrid").style.display = "";
+      return;
+    }
+
+    results.style.display = "block";
+    $("artistGrid").style.display = "none";
+    list.innerHTML = "";
+
+    const matchingArtists = allArtists.filter(artist =>
+      normalize(artist.name).includes(query)
+    );
+
+    const matchingSongs = allSongs.filter(song =>
+      normalize(getSongTitle(song)).includes(query) ||
+      normalize(song.era).includes(query) ||
+      normalize(artistForSong(song)?.name).includes(query)
+    );
+
+    matchingArtists.forEach(artist => {
+      list.appendChild(makeFeatureItem(
+        artist.name,
+        "Artist",
+        [{label:"Open Artist",action:() => {
+          $("search").value = "";
+          results.style.display = "none";
+          $("artistGrid").style.display = "";
+          openArtist(artist);
+        }}]
+      ));
+    });
+
+    matchingSongs.forEach(song => {
+      const artist = artistForSong(song);
+
+      list.appendChild(makeFeatureItem(
+        getSongTitle(song),
+        `${artist?.name || "Unknown artist"} · ${song.era || "Unsorted"}`,
+        [{label:"Play",action:() => playPersonalSong(song)}]
+      ));
+    });
+
+    if (!matchingArtists.length && !matchingSongs.length) {
+      list.innerHTML = '<div class="empty">No matching artists or songs found.</div>';
+    }
+  });
+
+  // Keep personal features synchronized with account sign-in/out.
+  db.auth.onAuthStateChange((_event, session) => {
+    personalUser = session?.user || null;
+
+    $("profileSignedOut").style.display = personalUser ? "none" : "block";
+    $("profileSignedIn").classList.toggle("admin-hidden", !personalUser);
+
+    if (personalUser) {
+      setTimeout(refreshPersonalData, 0);
+    } else {
+      personalLikes = [];
+      personalPlaylists = [];
+      personalLibrary = [];
+      $("likedSongsList").innerHTML = "";
+      $("playlistsList").innerHTML = "";
+      $("personalLibraryList").innerHTML = "";
+    }
+  });
+
+  refreshPersonalData();
+})();
 checkAdminSession().then(loadArchive);
 </script>
 </body>
